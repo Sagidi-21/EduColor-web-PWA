@@ -488,7 +488,10 @@
   border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 }
 .cfg__upload-btn:hover:not(:disabled),
 .cfg__upload-btn:focus-visible:not(:disabled) {
@@ -579,7 +582,10 @@
   cursor: pointer;
   align-self: flex-start;
   white-space: nowrap;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 }
 .cfg__save-btn:hover,
 .cfg__save-btn:focus-visible {
@@ -695,7 +701,10 @@
   font-size: 15px;
   font-weight: 600;
   color: #334155;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 .cfg__aula-chip--active {
   border-color: color-mix(in srgb, var(--color-primary) 72%, #0f172a);

@@ -153,11 +153,14 @@ async function handleCreate(
       );
     }
     console.error("manage-family createUser", createError?.message);
-    return json({
-      ok: false,
-      message: MSG_CREDS,
-      detail: (createError?.message ?? "no user").slice(0, 160),
-    }, 400);
+    return json(
+      {
+        ok: false,
+        message: MSG_CREDS,
+        detail: (createError?.message ?? "no user").slice(0, 160),
+      },
+      400,
+    );
   }
 
   const userId = created.user.id;
@@ -185,11 +188,14 @@ async function handleCreate(
       return json({ ok: false, message: "Iniciales: exactamente 2 letras (A–Z)." }, 400);
     }
     console.error("staff_register_family_member", detail);
-    return json({
-      ok: false,
-      message: MSG_CREDS,
-      detail: detail.slice(0, 160),
-    }, 400);
+    return json(
+      {
+        ok: false,
+        message: MSG_CREDS,
+        detail: detail.slice(0, 160),
+      },
+      400,
+    );
   }
 
   return json({
@@ -206,9 +212,11 @@ async function resolveFamilyTarget(asStaff: StaffClient, membershipId: string) {
   const { data, error } = await asStaff.rpc("staff_get_family_manage_target", {
     p_membership_id: membershipId,
   });
-  const payload = (
-    typeof data === "string" ? JSON.parse(data) : data
-  ) as { ok?: boolean; message?: string; user_id?: string } | null;
+  const payload = (typeof data === "string" ? JSON.parse(data) : data) as {
+    ok?: boolean;
+    message?: string;
+    user_id?: string;
+  } | null;
   if (error || !payload?.ok || !payload.user_id) {
     return {
       ok: false as const,
@@ -236,9 +244,11 @@ async function handleLifecycle(
       p_membership_id: membershipId,
       p_active: active,
     });
-    const payload = (
-      typeof data === "string" ? JSON.parse(data) : data
-    ) as { ok?: boolean; message?: string; user_id?: string } | null;
+    const payload = (typeof data === "string" ? JSON.parse(data) : data) as {
+      ok?: boolean;
+      message?: string;
+      user_id?: string;
+    } | null;
 
     if (rpcError || !payload?.ok || !payload.user_id) {
       return json(
@@ -314,9 +324,10 @@ async function handleLifecycle(
   const { data: remData, error: remErr } = await asStaff.rpc("staff_remove_family_member", {
     p_membership_id: membershipId,
   });
-  const remPayload = (
-    typeof remData === "string" ? JSON.parse(remData) : remData
-  ) as { ok?: boolean; message?: string } | null;
+  const remPayload = (typeof remData === "string" ? JSON.parse(remData) : remData) as {
+    ok?: boolean;
+    message?: string;
+  } | null;
   if (remErr || !remPayload?.ok) {
     return json(
       {
@@ -355,7 +366,10 @@ function isPasswordOk(value: string): boolean {
 }
 
 function normalizeInitials(raw: string): string | null {
-  const letters = raw.trim().toUpperCase().replace(/[^A-Z]/g, "");
+  const letters = raw
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "");
   if (letters.length !== 2) return null;
   return letters;
 }
