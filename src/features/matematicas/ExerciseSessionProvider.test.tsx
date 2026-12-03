@@ -1,9 +1,16 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ActivityManifest } from "../../core/content/contracts";
 import { clearLocalDemoFlags, enterLocalDemoFlags } from "../../core/demo/demoMode";
 import { ExerciseSessionProvider } from "./ExerciseSessionProvider";
 import { useExerciseSession } from "./ExerciseSessionContext";
+
+vi.mock("../../core/context/SchoolAuthContext", () => ({
+  useSchoolAuth: () => ({
+    schoolRole: "teacher",
+    familyActivityIds: null,
+  }),
+}));
 
 const activity = {
   id: "suma",
