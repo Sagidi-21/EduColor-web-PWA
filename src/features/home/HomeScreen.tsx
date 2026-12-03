@@ -28,13 +28,15 @@ function resetCardTilt(el: HTMLButtonElement) {
 }
 
 export type AppView =
-  "home" | "configuration" | "profesorado" | "mathematics" | "generator" | "mascota";
+  "home" | "configuration" | "profesorado" | "familias" | "mathematics" | "generator" | "mascota";
 const modes: readonly {
   id: AppView;
   label: string;
   description: string;
   icon: string;
   color: string;
+  /** Si true, no se muestra a cuentas family (D-041). */
+  staffOnly?: boolean;
 }[] = [
   {
     id: "mathematics",
@@ -49,6 +51,7 @@ const modes: readonly {
     description: "Crea ejercicios imprimibles",
     icon: generadorModeIcon,
     color: "#16a34a",
+    staffOnly: true,
   },
 ];
 
@@ -81,11 +84,14 @@ export function HomeScreen({
     retrySchoolBootstrap,
     signOut,
     isOwner,
+    schoolRole,
     avatarColor,
     avatarInitials,
   } = useSchoolAuth();
+  const isFamily = schoolRole === "family";
   const headerAvatarBg = isOwner ? OWNER_AVATAR_COLOR : (avatarColor ?? "#2563EB");
   const headerAvatarFg = avatarTextColor(headerAvatarBg);
+  const visibleModes = modes.filter((mode) => !(isFamily && mode.staffOnly));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bootstrapBusy, setBootstrapBusy] = useState(false);
   const selected = aulas.find((aula) => aula.id === selectedId);
@@ -148,7 +154,7 @@ export function HomeScreen({
             <button type="button" className="home__exit-demo" onClick={onExitDemo}>
               Salir al registro
             </button>
-          ) : (
+          ) : !isFamily ? (
             <div className="home__settings">
               <button
                 type="button"
@@ -160,7 +166,7 @@ export function HomeScreen({
               </button>
               <div className="home__settings-tooltip">Temas, clases y ajustes</div>
             </div>
-          )}
+          ) : null}
         </div>
       </header>
       {!demoMode && session && schoolBootstrapError ? (
@@ -246,7 +252,7 @@ export function HomeScreen({
               : "← Selecciona una clase primero"}
           </h2>
           <div className="home__mode-grid">
-            {modes.map((mode) => {
+            {visibleModes.map((mode) => {
               const blocked = !selected;
               return (
                 <button

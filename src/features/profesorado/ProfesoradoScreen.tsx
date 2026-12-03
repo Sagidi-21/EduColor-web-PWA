@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import defaultSchoolBgUrl from "../../assets/demo-school-exterior.jpg";
 import { useSchoolAuth } from "../../core/context/SchoolAuthContext";
 import {
   EMAIL_MAX_LEN,
@@ -194,9 +195,12 @@ export function ProfesoradoScreen({ onBack }: { onBack: () => void }) {
     }
   };
 
+  const bgPreview = primarySchool?.background_url || defaultSchoolBgUrl;
+  const shellStyle = { ["--prof-bg-image" as string]: `url(${bgPreview})` };
+
   if (authLoading || !isOwner || !schoolId) {
     return (
-      <div className="prof">
+      <div className="prof prof--atmosphere" style={shellStyle}>
         <header className="prof__nav">
           <div className="prof__nav-inner">
             <button type="button" className="prof__back" onClick={onBack}>
@@ -218,13 +222,13 @@ export function ProfesoradoScreen({ onBack }: { onBack: () => void }) {
             </button>
           </div>
         </header>
-        <p className="prof__muted">Cargando…</p>
+        <p className="prof__muted prof__status-line">Cargando…</p>
       </div>
     );
   }
 
   return (
-    <div className="prof">
+    <div className="prof prof--atmosphere" style={shellStyle}>
       <header className="prof__nav">
         <div className="prof__nav-inner">
           <div className="prof__nav-left">

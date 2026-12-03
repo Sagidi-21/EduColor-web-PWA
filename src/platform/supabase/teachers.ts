@@ -75,13 +75,15 @@ function mapInviteError(message: string): string {
   return "No se pudo completar la operación. Inténtalo de nuevo.";
 }
 
-export async function fetchMyRole(schoolId: string): Promise<"owner" | "teacher" | null> {
+export async function fetchMyRole(
+  schoolId: string,
+): Promise<"owner" | "teacher" | "family" | null> {
   if (!isSupabaseConfigured()) return null;
   const { data, error } = await getSupabase().rpc("get_my_school_role", {
     p_school_id: schoolId,
   });
   if (error || typeof data !== "string") return null;
-  if (data === "owner" || data === "teacher") return data;
+  if (data === "owner" || data === "teacher" || data === "family") return data;
   return null;
 }
 

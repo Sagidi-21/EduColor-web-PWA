@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import defaultSchoolBgUrl from "../../assets/demo-school-exterior.jpg";
 /** Mismo logo que la ficha en modo DEMO (`FichaModal` → welcome-logo-bg). */
 import defaultFichaLogoUrl from "../../assets/welcome-logo-bg.png";
@@ -13,6 +13,30 @@ import {
 } from "../../platform/supabase/schoolBranding";
 import type { AppView } from "../home/HomeScreen";
 import "./ConfiguracionScreen.css";
+
+/** Mismo tilt 3D que las tarjetas de curso en Home. */
+function setHubTilt(el: HTMLButtonElement, clientX: number, clientY: number) {
+  const rect = el.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return;
+  const px = (clientX - rect.left) / rect.width;
+  const py = (clientY - rect.top) / rect.height;
+  el.style.setProperty("--ry", `${((px - 0.5) * 12).toFixed(2)}deg`);
+  el.style.setProperty("--rx", `${((0.5 - py) * 14).toFixed(2)}deg`);
+}
+
+function resetHubTilt(el: HTMLButtonElement) {
+  el.style.setProperty("--rx", "0deg");
+  el.style.setProperty("--ry", "0deg");
+}
+
+const hubTiltHandlers = {
+  onPointerMove: (e: ReactPointerEvent<HTMLButtonElement>) => {
+    setHubTilt(e.currentTarget, e.clientX, e.clientY);
+  },
+  onPointerLeave: (e: ReactPointerEvent<HTMLButtonElement>) => {
+    resetHubTilt(e.currentTarget);
+  },
+};
 
 /** D-030: bloque oculto temporalmente (código conservado). */
 const SHOW_TRANSITION_THEME = false;
@@ -42,7 +66,8 @@ export function ConfiguracionScreen({
 }) {
   const { aulas, activeAulaId, profile, setActiveAula, save, getProfile, addAula, removeAula } =
     useClassProfile();
-  const { isOwner, session, primarySchool, refreshSchools } = useSchoolAuth();
+  const { isOwner, schoolRole, session, primarySchool, refreshSchools } = useSchoolAuth();
+  const canManageFamily = isOwner || schoolRole === "teacher";
   const { theme, setTheme } = useTransitionTheme();
   const [name, setName] = useState(profile.className);
   const [color, setColor] = useState(profile.accentColor);
@@ -145,7 +170,10 @@ export function ConfiguracionScreen({
   const logoPreview = primarySchool?.logo_ficha_url || defaultFichaLogoUrl;
 
   return (
-    <div className="cfg">
+    <div
+      className="cfg cfg--atmosphere"
+      style={{ ["--cfg-bg-image" as string]: `url(${bgPreview})` }}
+    >
       <header className="cfg__header">
         <button className="cfg__back-btn" onClick={onBack}>
           ← Inicio
@@ -153,22 +181,60 @@ export function ConfiguracionScreen({
         <h1 className="cfg__title">Configuración</h1>
       </header>
       <div className="cfg__body">
-        {session && isOwner ? (
-          <>
-            <section className="cfg__section">
-              <h2 className="cfg__section-title">Profesores</h2>
-              <p className="cfg__section-desc">
-                Invita docentes, consulta pendientes y gestiona el equipo del colegio.
-              </p>
+        {session && (canManageFamily || isOwner) ? (
+          <section className="cfg__hub" aria-label="Accesos del colegio">
+            {canManageFamily ? (
               <button
                 type="button"
-                className="cfg__primary-btn"
-                onClick={() => onNavigate?.("profesorado")}
+                className="cfg__hub-card"
+                style={{
+                  ["--hub-color" as string]: "#0ea5e9",
+                  ["--hub-color-hover" as string]: "#0ea5e999",
+                  ["--rx" as string]: "0deg",
+                  ["--ry" as string]: "0deg",
+                }}
+                onClick={() => onNavigate?.("familias")}
+                {...hubTiltHandlers}
               >
-                Acceder
+                <span className="cfg__hub-sheen" aria-hidden />
+                <span className="cfg__hub-icon" aria-hidden>
+                  🏠
+                </span>
+                <span className="cfg__hub-label">Cuentas casa</span>
+                <span className="cfg__hub-desc">
+                  Alta manual de emails para practicar en casa (curso + contraseña).
+                </span>
               </button>
-            </section>
+            ) : null}
+            {isOwner ? (
+              <button
+                type="button"
+                className="cfg__hub-card"
+                style={{
+                  ["--hub-color" as string]: "var(--color-primary)",
+                  ["--hub-color-hover" as string]:
+                    "color-mix(in srgb, var(--color-primary) 60%, transparent)",
+                  ["--rx" as string]: "0deg",
+                  ["--ry" as string]: "0deg",
+                }}
+                onClick={() => onNavigate?.("profesorado")}
+                {...hubTiltHandlers}
+              >
+                <span className="cfg__hub-sheen" aria-hidden />
+                <span className="cfg__hub-icon" aria-hidden>
+                  👥
+                </span>
+                <span className="cfg__hub-label">Profesores</span>
+                <span className="cfg__hub-desc">
+                  Invita docentes, consulta pendientes y gestiona el equipo.
+                </span>
+              </button>
+            ) : null}
+          </section>
+        ) : null}
 
+        {session && isOwner ? (
+          <>
             <section className="cfg__section">
               <h2 className="cfg__section-title">Imagen del colegio</h2>
               {brandingMsg ? <p className="cfg__branding-msg">{brandingMsg}</p> : null}
@@ -269,172 +335,183 @@ export function ConfiguracionScreen({
             </section>
           </>
         ) : null}
-        <section className="cfg__section">
-          <h2 className="cfg__section-title">Perfil de clase</h2>
-          <p className="cfg__section-desc">
-            Personaliza la app con el nombre y la mascota de tu clase. Esta información se guarda en
-            este ordenador.
-          </p>
-          <div className="cfg__aula-selector">
-            <span className="cfg__aula-selector-label">Editando el perfil de:</span>
-            <div className="cfg__aula-pills">
-              {aulas.map((aula) => {
-                const aulaAccent =
-                  aula.id === activeAulaId ? color : getProfile(aula.id).accentColor;
-                return (
-                  <button
-                    key={aula.id}
-                    type="button"
-                    className={`cfg__aula-pill ${activeAulaId === aula.id ? "cfg__aula-pill--active" : ""}`}
-                    style={{ ["--aula-accent" as string]: aulaAccent }}
-                    onClick={() => changeAula(aula.id)}
-                  >
-                    {getAulaLabel(aula, aulas)}
-                  </button>
-                );
-              })}
+        <div className="cfg__classroom-layout">
+          <section className="cfg__section cfg__section--profile">
+            <h2 className="cfg__section-title">Perfil de clase</h2>
+            <p className="cfg__section-desc">
+              Personaliza la app con el nombre y la mascota de tu clase. Esta información se guarda
+              en este ordenador.
+            </p>
+            <div className="cfg__aula-selector">
+              <span className="cfg__aula-selector-label">Editando el perfil de:</span>
+              <div className="cfg__aula-pills">
+                {aulas.map((aula) => {
+                  const aulaAccent =
+                    aula.id === activeAulaId ? color : getProfile(aula.id).accentColor;
+                  return (
+                    <button
+                      key={aula.id}
+                      type="button"
+                      className={`cfg__aula-pill ${activeAulaId === aula.id ? "cfg__aula-pill--active" : ""}`}
+                      style={{ ["--aula-accent" as string]: aulaAccent }}
+                      onClick={() => changeAula(aula.id)}
+                    >
+                      {getAulaLabel(aula, aulas)}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                className="cfg__mascota-btn cfg__mascota-btn--disabled"
+                disabled
+                onClick={() => onNavigate && onNavigate("mascota")}
+              >
+                🎨 Configurar mascota
+              </button>
+              <span className="cfg__mascota-badge">Desarrollando actualización</span>
             </div>
-            <button
-              className="cfg__mascota-btn cfg__mascota-btn--disabled"
-              disabled
-              onClick={() => onNavigate && onNavigate("mascota")}
-            >
-              🎨 Configurar mascota
-            </button>
-            <span className="cfg__mascota-badge">Desarrollando actualización</span>
-          </div>
-          <div className="cfg__profile-layout">
-            <div className="cfg__mascot-col">
-              <span className="cfg__label">Mascota de la clase</span>
-              {error && <p className="cfg__aula-add-error">{error}</p>}
-              <div className="cfg__mascot-preview">
-                {profile.mascotUrl ? (
-                  <img src={profile.mascotUrl} alt="Mascota" className="cfg__mascot-img" />
-                ) : (
-                  <span className="cfg__mascot-placeholder">🏫</span>
+            <div className="cfg__profile-layout">
+              <div className="cfg__mascot-col">
+                <span className="cfg__label">Mascota de la clase</span>
+                {error && <p className="cfg__aula-add-error">{error}</p>}
+                <div className="cfg__mascot-preview">
+                  {profile.mascotUrl ? (
+                    <img src={profile.mascotUrl} alt="Mascota" className="cfg__mascot-img" />
+                  ) : (
+                    <span className="cfg__mascot-placeholder">🏫</span>
+                  )}
+                </div>
+                <input
+                  ref={input}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  hidden
+                  onChange={upload}
+                />
+                <button className="cfg__upload-btn" onClick={() => input.current?.click()}>
+                  📷 Subir imagen
+                </button>
+                {profile.mascotUrl && (
+                  <button
+                    className="cfg__remove-btn"
+                    onClick={() => save({ mascotUrl: "", mascotAssets: undefined })}
+                  >
+                    Quitar imagen
+                  </button>
                 )}
               </div>
-              <input
-                ref={input}
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                hidden
-                onChange={upload}
-              />
-              <button className="cfg__upload-btn" onClick={() => input.current?.click()}>
-                📷 Subir imagen
-              </button>
-              {profile.mascotUrl && (
+              <div className="cfg__profile-fields">
+                <label className="cfg__label">Nombre de la clase</label>
+                <input
+                  className="cfg__text-input"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  maxLength={40}
+                />
+                <label className="cfg__label" style={{ marginTop: 20 }}>
+                  Color de acento
+                </label>
+                <div className="cfg__color-grid">
+                  {colors.map((item) => (
+                    <button
+                      key={item.value}
+                      className={`cfg__color-swatch ${color === item.value ? "cfg__color-swatch--active" : ""}`}
+                      style={{ background: item.value }}
+                      title={item.label}
+                      onClick={() => setColor(item.value)}
+                    />
+                  ))}
+                </div>
                 <button
-                  className="cfg__remove-btn"
-                  onClick={() => save({ mascotUrl: "", mascotAssets: undefined })}
+                  className="cfg__save-btn"
+                  style={{ ["--save-color" as string]: color }}
+                  onClick={saveProfile}
                 >
-                  Quitar imagen
+                  {saved ? "✓ Guardado" : "Guardar perfil"}
                 </button>
-              )}
+              </div>
             </div>
-            <div className="cfg__profile-fields">
-              <label className="cfg__label">Nombre de la clase</label>
-              <input
-                className="cfg__text-input"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                maxLength={40}
-              />
-              <label className="cfg__label" style={{ marginTop: 20 }}>
-                Color de acento
-              </label>
-              <div className="cfg__color-grid">
-                {colors.map((item) => (
-                  <button
-                    key={item.value}
-                    className={`cfg__color-swatch ${color === item.value ? "cfg__color-swatch--active" : ""}`}
-                    style={{ background: item.value }}
-                    title={item.label}
-                    onClick={() => setColor(item.value)}
-                  />
+            <div className="cfg__preview-bar" style={{ borderColor: color }}>
+              <span className="cfg__preview-label">Vista previa:</span>
+              {profile.mascotUrl ? (
+                <img src={profile.mascotUrl} alt="" className="cfg__preview-mascot" />
+              ) : (
+                <span className="cfg__preview-mascot-fallback">🏫</span>
+              )}
+              <span className="cfg__preview-name" style={{ color }}>
+                {name || "Mi Clase"}
+              </span>
+            </div>
+          </section>
+
+          <div className="cfg__classroom-side">
+            <section className="cfg__section cfg__section--aulas">
+              <h2 className="cfg__section-title">Gestión de aulas</h2>
+              <p className="cfg__section-desc">
+                Añade o elimina aulas. Cada una puede tener su propio nombre, mascota y color de
+                acento.
+              </p>
+              <div className="cfg__aulas-list">
+                {aulas.map((aula) => (
+                  <div
+                    key={aula.id}
+                    className={`cfg__aula-chip ${activeAulaId === aula.id ? "cfg__aula-chip--active" : ""}`}
+                  >
+                    <span className="cfg__aula-chip-label">{getAulaLabel(aula, aulas)}</span>
+                    {aulas.length > 1 && (
+                      <button className="cfg__aula-chip-remove" onClick={() => removeAula(aula.id)}>
+                        ×
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
-              <button className="cfg__save-btn" style={{ background: color }} onClick={saveProfile}>
-                {saved ? "✓ Guardado" : "Guardar perfil"}
-              </button>
-            </div>
-          </div>
-          <div className="cfg__preview-bar" style={{ borderColor: color }}>
-            <span className="cfg__preview-label">Vista previa:</span>
-            {profile.mascotUrl ? (
-              <img src={profile.mascotUrl} alt="" className="cfg__preview-mascot" />
-            ) : (
-              <span className="cfg__preview-mascot-fallback">🏫</span>
-            )}
-            <span className="cfg__preview-name" style={{ color }}>
-              {name || "Mi Clase"}
-            </span>
-          </div>
-        </section>
-        <section className="cfg__section">
-          <h2 className="cfg__section-title">Gestión de aulas</h2>
-          <p className="cfg__section-desc">
-            Añade o elimina aulas. Cada una puede tener su propio nombre, mascota y color de acento.
-          </p>
-          <div className="cfg__aulas-list">
-            {aulas.map((aula) => (
-              <div
-                key={aula.id}
-                className={`cfg__aula-chip ${activeAulaId === aula.id ? "cfg__aula-chip--active" : ""}`}
-              >
-                <span className="cfg__aula-chip-label">{getAulaLabel(aula, aulas)}</span>
-                {aulas.length > 1 && (
-                  <button className="cfg__aula-chip-remove" onClick={() => removeAula(aula.id)}>
-                    ×
-                  </button>
-                )}
+              <div className="cfg__aula-add-row">
+                <button
+                  className="cfg__aula-add-btn"
+                  onClick={() =>
+                    addAula(
+                      1,
+                      String.fromCharCode(65 + aulas.filter((aula) => aula.grade === 1).length),
+                    )
+                  }
+                >
+                  + Añadir 1º
+                </button>
+                <button
+                  className="cfg__aula-add-btn"
+                  onClick={() =>
+                    addAula(
+                      2,
+                      String.fromCharCode(65 + aulas.filter((aula) => aula.grade === 2).length),
+                    )
+                  }
+                >
+                  + Añadir 2º
+                </button>
               </div>
-            ))}
+            </section>
+
+            <section className="cfg__section cfg__section--zoom">
+              <h2 className="cfg__section-title">Tamaño de la interfaz</h2>
+              <p className="cfg__section-desc">Ajusta el zoom según el dispositivo del aula.</p>
+              <div className="cfg__zoom-grid">
+                {zoomLevels.map((level) => (
+                  <button
+                    key={level.value}
+                    className={`cfg__zoom-card ${zoom === level.value ? "cfg__zoom-card--active" : ""}`}
+                    onClick={() => applyZoom(level.value)}
+                  >
+                    <span className="cfg__zoom-icon">{level.icon}</span>
+                    <span className="cfg__zoom-label">{level.label}</span>
+                    <span className="cfg__zoom-desc">{level.desc}</span>
+                    {zoom === level.value && <span className="cfg__zoom-check">✓ Activo</span>}
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
-          <div className="cfg__aula-add-row">
-            <button
-              className="cfg__aula-add-btn"
-              onClick={() =>
-                addAula(
-                  1,
-                  String.fromCharCode(65 + aulas.filter((aula) => aula.grade === 1).length),
-                )
-              }
-            >
-              + Añadir 1º
-            </button>
-            <button
-              className="cfg__aula-add-btn"
-              onClick={() =>
-                addAula(
-                  2,
-                  String.fromCharCode(65 + aulas.filter((aula) => aula.grade === 2).length),
-                )
-              }
-            >
-              + Añadir 2º
-            </button>
-          </div>
-        </section>
-        <section className="cfg__section">
-          <h2 className="cfg__section-title">Tamaño de la interfaz</h2>
-          <p className="cfg__section-desc">Ajusta el zoom según el dispositivo del aula.</p>
-          <div className="cfg__zoom-grid">
-            {zoomLevels.map((level) => (
-              <button
-                key={level.value}
-                className={`cfg__zoom-card ${zoom === level.value ? "cfg__zoom-card--active" : ""}`}
-                onClick={() => applyZoom(level.value)}
-              >
-                <span className="cfg__zoom-icon">{level.icon}</span>
-                <span className="cfg__zoom-label">{level.label}</span>
-                <span className="cfg__zoom-desc">{level.desc}</span>
-                {zoom === level.value && <span className="cfg__zoom-check">✓ Activo</span>}
-              </button>
-            ))}
-          </div>
-        </section>
+        </div>
         {SHOW_TRANSITION_THEME ? (
           <section className="cfg__section">
             <h2 className="cfg__section-title">Tema de transición</h2>

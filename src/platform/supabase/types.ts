@@ -1,5 +1,5 @@
 /** Tipos mínimos del esquema D-028 (colegios + profesorado). */
-export type SchoolRole = "owner" | "teacher";
+export type SchoolRole = "owner" | "teacher" | "family";
 
 export interface Profile {
   id: string;
@@ -35,6 +35,8 @@ export interface SchoolMembership {
   last_name_2: string | null;
   /** HEX #RRGGBB; único por colegio. */
   avatar_color: string | null;
+  /** Solo cuentas family: grade-1 | grade-2. */
+  grade_id?: "grade-1" | "grade-2" | null;
   created_at: string;
 }
 
@@ -77,11 +79,18 @@ export interface Database {
           last_name_1?: string | null;
           last_name_2?: string | null;
           avatar_color?: string | null;
+          grade_id?: "grade-1" | "grade-2" | null;
         };
         Update: Partial<
           Pick<
             SchoolMembership,
-            "role" | "is_active" | "first_name" | "last_name_1" | "last_name_2" | "avatar_color"
+            | "role"
+            | "is_active"
+            | "first_name"
+            | "last_name_1"
+            | "last_name_2"
+            | "avatar_color"
+            | "grade_id"
           >
         >;
         Relationships: [];
@@ -111,6 +120,27 @@ export interface Database {
         Returns: boolean;
       };
       get_my_school_role: { Args: { p_school_id: string }; Returns: string };
+      is_school_staff: { Args: { p_school_id: string }; Returns: boolean };
+      staff_list_family_accounts: {
+        Args: { p_school_id: string };
+        Returns: Record<string, unknown>;
+      };
+      staff_register_family_member: {
+        Args: { p_school_id: string; p_user_id: string; p_grade_id: string };
+        Returns: Record<string, unknown>;
+      };
+      staff_assign_family_activities: {
+        Args: { p_school_id: string; p_user_ids: string[]; p_activity_ids: string[] };
+        Returns: Record<string, unknown>;
+      };
+      staff_list_family_authorizations: {
+        Args: { p_school_id: string };
+        Returns: Record<string, unknown>;
+      };
+      staff_revoke_family_activities: {
+        Args: { p_school_id: string; p_user_ids: string[]; p_activity_ids: string[] };
+        Returns: Record<string, unknown>;
+      };
       owner_create_teacher_invite: {
         Args: {
           p_school_id: string;

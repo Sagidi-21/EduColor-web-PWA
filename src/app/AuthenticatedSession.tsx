@@ -2,10 +2,12 @@ import { ExerciseSessionProvider } from "../features/matematicas/ExerciseSession
 import { ExerciseView } from "../features/matematicas/ExerciseView";
 import { ConfiguracionScreen } from "../features/configuracion/ConfiguracionScreen";
 import { ProfesoradoScreen } from "../features/profesorado/ProfesoradoScreen";
+import { FamiliasScreen } from "../features/familias/FamiliasScreen";
 import { HomeScreen } from "../features/home/HomeScreen";
 import { MatematicasCatalogScreen } from "../features/matematicas/MatematicasCatalogScreen";
 import { FichaGeneratorScreen } from "../features/ficha/FichaGeneratorScreen";
 import { ViewTransition } from "../core/transition/ViewTransition";
+import { useSchoolAuth } from "../core/context/SchoolAuthContext";
 
 /**
  * Sesión ya dentro de la app (owner/docente/DEMO): home y catálogo.
@@ -24,6 +26,9 @@ export function AuthenticatedSession({
   onExitDemo: () => void;
   onBackToAdmin?: () => void;
 }) {
+  const { schoolRole } = useSchoolAuth();
+  const isFamily = schoolRole === "family";
+
   return (
     <ExerciseSessionProvider>
       <ViewTransition
@@ -39,16 +44,22 @@ export function AuthenticatedSession({
             />
           ),
           configuration: ({ navigate }) =>
-            demoMode ? (
-              <HomeScreen onNavigate={navigate} demoMode onExitDemo={onExitDemo} />
+            demoMode || isFamily ? (
+              <HomeScreen onNavigate={navigate} demoMode={demoMode} onExitDemo={onExitDemo} />
             ) : (
               <ConfiguracionScreen onBack={() => navigate("home", "left")} onNavigate={navigate} />
             ),
           profesorado: ({ navigate }) =>
-            demoMode ? (
-              <HomeScreen onNavigate={navigate} demoMode onExitDemo={onExitDemo} />
+            demoMode || isFamily ? (
+              <HomeScreen onNavigate={navigate} demoMode={demoMode} onExitDemo={onExitDemo} />
             ) : (
               <ProfesoradoScreen onBack={() => navigate("configuration", "left")} />
+            ),
+          familias: ({ navigate }) =>
+            demoMode || isFamily ? (
+              <HomeScreen onNavigate={navigate} demoMode={demoMode} onExitDemo={onExitDemo} />
+            ) : (
+              <FamiliasScreen onBack={() => navigate("configuration", "left")} />
             ),
           mathematics: ({ navigate }) => (
             <MatematicasCatalogScreen
@@ -57,13 +68,16 @@ export function AuthenticatedSession({
               demoMode={demoMode}
             />
           ),
-          generator: ({ navigate }) => (
-            <FichaGeneratorScreen
-              initialGradeId={initialGradeId}
-              onBack={() => navigate("home", "left")}
-              demoMode={demoMode}
-            />
-          ),
+          generator: ({ navigate }) =>
+            isFamily ? (
+              <HomeScreen onNavigate={navigate} demoMode={demoMode} onExitDemo={onExitDemo} />
+            ) : (
+              <FichaGeneratorScreen
+                initialGradeId={initialGradeId}
+                onBack={() => navigate("home", "left")}
+                demoMode={demoMode}
+              />
+            ),
           exercise: ({ navigate }) => (
             <ExerciseView onExit={() => navigate("mathematics", "left")} />
           ),

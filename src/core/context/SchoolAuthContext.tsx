@@ -39,7 +39,7 @@ interface SchoolAuthValue {
   user: User | null;
   schools: School[];
   primarySchool: School | null;
-  /** Rol en el colegio principal (owner / teacher). */
+  /** Rol en el colegio principal (owner / teacher / family). */
   schoolRole: SchoolRole | null;
   isOwner: boolean;
   /** Operador de la plataforma (Central admin). */
