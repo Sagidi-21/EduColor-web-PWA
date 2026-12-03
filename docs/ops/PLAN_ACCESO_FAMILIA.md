@@ -2,7 +2,7 @@
 
 Documento dueño del alcance y el orden de construcción. Decisiones formales: **D-041**.
 
-**Estado:** aprobado (producto). **F1 completa.** **F2 completa** (asignar en Cuentas casa). Pendientes: F3 (catálogo casa + sesión única), F4.
+**Estado:** aprobado (producto). **F1–F4 implementadas.** F3 verificada (sesión única OK).
 
 ## Objetivo
 
@@ -86,7 +86,7 @@ Cuerpo mínimo:
 2. Email de la cuenta.
 3. Contraseña acordada (la misma que se metió en el alta).
 4. Curso (1º o 2º).
-5. Nota: “solo para practicar la Pizarra; si alguien entra en otro dispositivo con la misma cuenta, la sesión anterior se cerrará” (cuando F3 esté listo; mientras, omitir o avisar “próximamente”).
+5. Nota: “solo para practicar la Pizarra; si alguien entra en otro dispositivo con la misma cuenta, la sesión anterior se cerrará”.
 6. No usar plantillas Auth de Supabase.
 
 ### Fase F2 — Asignar ejercicios (feature principal) ✅ completa
@@ -96,20 +96,30 @@ Cuerpo mínimo:
 - Persistencia de lo asignado (+ revocar selección)
 - Lista de emails alimentada por las cuentas creadas en F1
 
-### Fase F3 — Home familia + sesión única
+### Fase F3 — Home familia + sesión única ✅ verificada
 
 - Mismas pantallas; en Home **ocultar** config / generador / profesorado
-- Catálogo en casa = curso del alta ∩ ejercicios autorizados
+- Catálogo en casa = curso del alta ∩ ejercicios autorizados (desplegable bloque solo con temas con ≥1 ejercicio)
 - Sin autorización = ejercicio no visible / no lanzable
 - Sesión única solo para `family` + aviso al entrar
-- Expulsión amable en el otro dispositivo
-- Prueba: 2 navegadores con la misma cuenta
+- Expulsión amable en el otro dispositivo (popup a pantalla completa)
+- Prueba: 2 navegadores con la misma cuenta — **OK**
 
-### Fase F4 — Pulido
+### Fase F4 — Pulido ✅ implementada
 
-- Baja / desactivar cuenta familia
-- Mensajes claros de sesión única
-- E2E mínimos del camino casa
+- Baja / desactivar / reactivar cuenta familia (staff; ban Auth + `is_active`; eliminar libera email)
+- Mensajes claros de sesión única (aviso al entrar + popup de expulsión)
+- E2E mínimos del camino casa (checklist manual abajo + tests cliente `familyAccounts.test.ts`)
+
+#### Checklist camino casa (manual / prod)
+
+1. Staff: crear cuenta casa (email+clave+curso) → aparece en listado **Activa**.
+2. Staff: asignar ≥1 ejercicio → en casa el catálogo solo muestra esos (y solo bloques con alguno).
+3. Casa: Home sin Configuración / Generador / Profesorado; curso fijado.
+4. Casa: login en 2 navegadores → segundo ve «Solo una sesión a la vez» → Continuar aquí → el primero recibe popup «Sesión cerrada».
+5. Staff: **Desactivar** → login casa falla (credenciales inválidas); asignaciones se conservan.
+6. Staff: **Activar** → login casa vuelve a funcionar.
+7. Staff: **Eliminar** → desaparece del listado; el email se puede volver a dar de alta.
 
 ## Relación con decisiones previas
 

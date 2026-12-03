@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import defaultSchoolBgUrl from "../../assets/demo-school-exterior.jpg";
 import { getActivities, getCurriculumBlocks } from "../../core/content/catalog";
 import { useSchoolAuth } from "../../core/context/SchoolAuthContext";
@@ -13,13 +20,22 @@ import {
   createFamilyAccount,
   listFamilyAccounts,
   listFamilyAuthorizations,
+  normalizeFamilyInitials,
+  removeFamilyAccount,
   revokeFamilyActivities,
+  setFamilyAccountActive,
   type FamilyAccountRow,
   type FamilyAuthorizationRow,
   type FamilyGradeId,
 } from "../../platform/supabase/familyAccounts";
+import { avatarTextColor } from "../shared/teacherAvatar";
 import "../profesorado/ProfesoradoScreen.css";
 import "./FamiliasScreen.css";
+
+function familyChipStyle(color: string | null | undefined): CSSProperties {
+  const bg = color && /^#[0-9A-Fa-f]{6}$/.test(color) ? color : "#2563EB";
+  return { backgroundColor: bg, color: avatarTextColor(bg) };
+}
 
 function gradeLabel(gradeId: FamilyGradeId): string {
   return gradeId === "grade-1" ? "1º Primaria" : "2º Primaria";
@@ -116,6 +132,7 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [initials, setInitials] = useState("");
   const [gradeId, setGradeId] = useState<FamilyGradeId>("grade-1");
 
   const [assignGrade, setAssignGrade] = useState<FamilyGradeId>("grade-1");
@@ -125,6 +142,17 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
   const [detailAccount, setDetailAccount] = useState<FamilyAccountRow | null>(null);
   const [detailKeepIds, setDetailKeepIds] = useState<string[]>([]);
   const [detailBusy, setDetailBusy] = useState(false);
+  const [accountConfirm, setAccountConfirm] = useState<{
+    kind: "activate" | "deactivate" | "remove";
+    row: FamilyAccountRow;
+  } | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+
+  useEffect(() => {
+    if (!info) return;
+    const id = window.setTimeout(() => setInfo(""), 10_000);
+    return () => window.clearTimeout(id);
+  }, [info]);
 
   const curriculumBlocks = useMemo(
     () => getCurriculumBlocks("mathematics", assignGrade),
@@ -255,11 +283,18 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
     setBusy(true);
     setInfo("");
     setError("");
+    const chip = normalizeFamilyInitials(initials);
+    if (!chip) {
+      setBusy(false);
+      setError("Iniciales: exactamente 2 letras (A–Z).");
+      return;
+    }
     const result = await createFamilyAccount({
       schoolId,
       email,
       password,
       gradeId,
+      initials: chip,
     });
     setBusy(false);
     if (!result.ok) {
@@ -267,10 +302,11 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
       return;
     }
     setInfo(
-      `Cuenta creada: ${result.email} (${gradeLabel(result.gradeId)}). Envía tú el correo de “clave activada”.`,
+      `Cuenta creada: ${result.email} · chip ${chip} (${gradeLabel(result.gradeId)}). Envía tú el correo de “clave activada”.`,
     );
     setEmail("");
     setPassword("");
+    setInitials("");
     await reload();
   };
 
@@ -352,6 +388,36 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
     await reload();
   };
 
+  const runAccountConfirm = async () => {
+    if (!accountConfirm || confirmBusy) return;
+    setConfirmBusy(true);
+    setError("");
+    setInfo("");
+    const { kind, row } = accountConfirm;
+    const result =
+      kind === "remove"
+        ? await removeFamilyAccount(row.membership_id)
+        : await setFamilyAccountActive(row.membership_id, kind === "activate");
+    setConfirmBusy(false);
+    if (!result.ok) {
+      setAccountConfirm(null);
+      setError(result.detail ? `${result.message} (${result.detail})` : result.message);
+      return;
+    }
+    setAccountConfirm(null);
+    if (detailAccount?.membership_id === row.membership_id) {
+      setDetailAccount(null);
+    }
+    setInfo(
+      kind === "remove"
+        ? `Cuenta eliminada: ${row.email ?? "—"}.`
+        : kind === "deactivate"
+          ? `Cuenta desactivada: ${row.email ?? "—"}.`
+          : `Cuenta activada: ${row.email ?? "—"}.`,
+    );
+    await reload();
+  };
+
   const nav = (
     <header className="prof__nav">
       <div className="prof__nav-inner">
@@ -423,7 +489,7 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
           </section>
 
           <section className="prof__card fam__panel">
-            <div className="prof__card-head">
+            <div className="prof__card-head fam__alta-head">
               <div className="prof__card-title-row">
                 <div className="prof__card-icon" aria-hidden>
                   <svg
@@ -443,13 +509,23 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
                 <div>
                   <h2 className="prof__section-title">Alta manual</h2>
                   <p className="prof__section-desc">
-                    Email, contraseña y curso (1º o 2º). El email no puede repetirse en la app.
+                    Email, contraseña, iniciales de chip (2 letras) y curso. El email no puede
+                    repetirse en la app.
                   </p>
                 </div>
               </div>
+              <button
+                type="submit"
+                form="fam-create-form"
+                className="fam__submit fam__submit--head"
+                disabled={busy || !schoolId}
+              >
+                {busy ? "Creando…" : "Crear cuenta"}
+              </button>
             </div>
 
             <form
+              id="fam-create-form"
               className="prof__invite-form fam__form"
               onSubmit={(e) => void onSubmit(e)}
               autoComplete="off"
@@ -483,6 +559,29 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </label>
+                <label className="prof__field">
+                  <span className="prof__label">
+                    Iniciales chip <span className="prof__req">*</span>
+                  </span>
+                  <input
+                    type="text"
+                    value={initials}
+                    maxLength={2}
+                    placeholder="Ej. SG"
+                    autoComplete="off"
+                    required
+                    onChange={(e) =>
+                      setInitials(
+                        e.target.value
+                          .toUpperCase()
+                          .normalize("NFD")
+                          .replace(/\p{M}/gu, "")
+                          .replace(/[^A-Z]/g, "")
+                          .slice(0, 2),
+                      )
+                    }
+                  />
+                </label>
                 <div className="prof__field">
                   <span className="prof__label">
                     Curso <span className="prof__req">*</span>
@@ -503,11 +602,6 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
                       2º Primaria
                     </button>
                   </div>
-                </div>
-                <div className="prof__field fam__field-submit">
-                  <button type="submit" className="fam__submit" disabled={busy || !schoolId}>
-                    {busy ? "Creando…" : "Crear cuenta casa"}
-                  </button>
                 </div>
               </div>
             </form>
@@ -782,31 +876,59 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
                 Aún no hay cuentas casa en este colegio.
               </p>
             ) : (
-              <ul className="fam__cards">
+              <ul className="fam__rows">
                 {accounts.map((row) => (
-                  <li key={row.membership_id}>
+                  <li
+                    key={row.membership_id}
+                    className={`fam__row ${row.is_active ? "" : "fam__row--off"}`}
+                  >
                     <button
                       type="button"
-                      className="fam__card fam__card--button"
+                      className="fam__row-main"
                       onClick={() => openDetail(row)}
+                      title="Ver asignaciones"
                     >
                       <span
-                        className={`fam__grade-badge ${
-                          row.grade_id === "grade-1"
-                            ? "fam__grade-badge--g1"
-                            : "fam__grade-badge--g2"
-                        }`}
+                        className="fam__chip"
+                        style={familyChipStyle(row.avatar_color)}
+                        aria-hidden
                       >
-                        {gradeLabel(row.grade_id)}
+                        {row.initials ?? "—"}
                       </span>
                       <strong className="fam__email">{row.email ?? "—"}</strong>
-                      <span className="fam__meta">
-                        {row.is_active ? "Activa" : "Inactiva"} ·{" "}
-                        {authCountByUser.get(row.user_id) ?? 0} ejercicios ·{" "}
-                        {formatDate(row.created_at)}
+                      <span className="fam__row-grade">{gradeLabel(row.grade_id)}</span>
+                      <span
+                        className={`fam__row-status ${row.is_active ? "fam__row-status--on" : "fam__row-status--off"}`}
+                      >
+                        {row.is_active ? "Activa" : "Inactiva"}
                       </span>
-                      <span className="fam__card-hint">Ver asignaciones</span>
+                      <span className="fam__meta">
+                        {authCountByUser.get(row.user_id) ?? 0} ej. · {formatDate(row.created_at)}
+                      </span>
                     </button>
+                    <div className="fam__row-actions">
+                      <button
+                        type="button"
+                        className="fam__modal-btn"
+                        disabled={busy || confirmBusy}
+                        onClick={() =>
+                          setAccountConfirm({
+                            kind: row.is_active ? "deactivate" : "activate",
+                            row,
+                          })
+                        }
+                      >
+                        {row.is_active ? "Desactivar" : "Activar"}
+                      </button>
+                      <button
+                        type="button"
+                        className="fam__danger-btn"
+                        disabled={busy || confirmBusy}
+                        onClick={() => setAccountConfirm({ kind: "remove", row })}
+                      >
+                        Eliminar
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -833,6 +955,13 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
               Asignaciones
             </h2>
             <p className="prof__modal-text">
+              <span
+                className="fam__chip"
+                style={familyChipStyle(detailAccount.avatar_color)}
+                aria-hidden
+              >
+                {detailAccount.initials ?? "—"}
+              </span>{" "}
               <strong>{detailAccount.email ?? "—"}</strong>
               <br />
               {gradeLabel(detailAccount.grade_id)} · {detailAuths.length} ejercicios
@@ -889,12 +1018,12 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
               </div>
             )}
 
-            <div className="prof__modal-actions">
+            <div className="prof__modal-actions fam__detail-actions">
               {detailDirty ? (
                 <button
                   type="button"
                   className="fam__submit"
-                  disabled={detailBusy}
+                  disabled={detailBusy || confirmBusy}
                   onClick={() => void onSaveDetailChecks()}
                 >
                   {detailBusy ? "Guardando…" : "Guardar cambios"}
@@ -902,10 +1031,101 @@ export function FamiliasScreen({ onBack }: { onBack: () => void }) {
               ) : null}
               <button
                 type="button"
-                className="prof__modal-btn prof__modal-btn--ghost"
+                className="fam__ghost-btn"
+                disabled={detailBusy || confirmBusy}
+                onClick={() =>
+                  setAccountConfirm({
+                    kind: detailAccount.is_active ? "deactivate" : "activate",
+                    row: detailAccount,
+                  })
+                }
+              >
+                {detailAccount.is_active ? "Desactivar" : "Activar"}
+              </button>
+              <button
+                type="button"
+                className="fam__danger-btn"
+                disabled={detailBusy || confirmBusy}
+                onClick={() => setAccountConfirm({ kind: "remove", row: detailAccount })}
+              >
+                Eliminar
+              </button>
+              <button
+                type="button"
+                className="fam__ghost-btn"
                 onClick={() => setDetailAccount(null)}
               >
                 Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {accountConfirm ? (
+        <div
+          className="prof__modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fam-confirm-title"
+        >
+          <button
+            type="button"
+            className="prof__modal-backdrop"
+            aria-label="Cerrar"
+            disabled={confirmBusy}
+            onClick={() => {
+              if (!confirmBusy) setAccountConfirm(null);
+            }}
+          />
+          <div className="prof__modal-card fam__confirm-card">
+            <h2 id="fam-confirm-title" className="prof__modal-title">
+              {accountConfirm.kind === "remove"
+                ? "Eliminar cuenta casa"
+                : accountConfirm.kind === "deactivate"
+                  ? "Desactivar acceso"
+                  : "Activar acceso"}
+            </h2>
+            <p className="prof__modal-text">
+              {accountConfirm.kind === "remove" ? (
+                <>
+                  ¿Eliminar <strong>{accountConfirm.row.email ?? "—"}</strong>? No podrá entrar, se
+                  borran sus asignaciones y el email queda libre para un alta nueva.
+                </>
+              ) : accountConfirm.kind === "deactivate" ? (
+                <>
+                  ¿Desactivar <strong>{accountConfirm.row.email ?? "—"}</strong>? No podrá entrar
+                  hasta que la actives de nuevo. Las asignaciones se conservan.
+                </>
+              ) : (
+                <>
+                  ¿Activar <strong>{accountConfirm.row.email ?? "—"}</strong>? Recuperará el acceso
+                  casa con su email y contraseña.
+                </>
+              )}
+            </p>
+            <div className="prof__modal-actions fam__confirm-actions">
+              <button
+                type="button"
+                className="fam__modal-btn"
+                disabled={confirmBusy}
+                onClick={() => setAccountConfirm(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="fam__modal-btn"
+                disabled={confirmBusy}
+                onClick={() => void runAccountConfirm()}
+              >
+                {confirmBusy
+                  ? "Espera…"
+                  : accountConfirm.kind === "remove"
+                    ? "Eliminar"
+                    : accountConfirm.kind === "deactivate"
+                      ? "Desactivar"
+                      : "Activar"}
               </button>
             </div>
           </div>

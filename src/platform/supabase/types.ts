@@ -141,6 +141,34 @@ export interface Database {
         Args: { p_school_id: string; p_user_ids: string[]; p_activity_ids: string[] };
         Returns: Record<string, unknown>;
       };
+      family_list_my_authorized_activities: {
+        Args: Record<string, never>;
+        Returns: Record<string, unknown>;
+      };
+      family_claim_session: {
+        Args: { p_fingerprint: string; p_force?: boolean };
+        Returns: Record<string, unknown>;
+      };
+      family_heartbeat_session: {
+        Args: { p_fingerprint: string };
+        Returns: Record<string, unknown>;
+      };
+      family_release_session: {
+        Args: { p_fingerprint: string };
+        Returns: Record<string, unknown>;
+      };
+      staff_get_family_manage_target: {
+        Args: { p_membership_id: string };
+        Returns: Record<string, unknown>;
+      };
+      staff_set_family_active: {
+        Args: { p_membership_id: string; p_active: boolean };
+        Returns: Record<string, unknown>;
+      };
+      staff_remove_family_member: {
+        Args: { p_membership_id: string };
+        Returns: Record<string, unknown>;
+      };
       owner_create_teacher_invite: {
         Args: {
           p_school_id: string;

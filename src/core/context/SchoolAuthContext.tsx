@@ -18,6 +18,7 @@ import {
 } from "../../platform/supabase/auth";
 import { getSupabase, isSupabaseConfigured } from "../../platform/supabase/client";
 import { fetchIsPlatformAdmin } from "../../platform/supabase/platformAdmin";
+import { listMyFamilyAccess, releaseFamilySession } from "../../platform/supabase/familyAccess";
 import { fetchMyMembershipAvatar, fetchMyRole } from "../../platform/supabase/teachers";
 import type { School, SchoolRole } from "../../platform/supabase/types";
 import {
@@ -41,6 +42,10 @@ interface SchoolAuthValue {
   primarySchool: School | null;
   /** Rol en el colegio principal (owner / teacher / family). */
   schoolRole: SchoolRole | null;
+  /** Curso fijado al alta (solo family). */
+  familyGradeId: "grade-1" | "grade-2" | null;
+  /** IDs de ejercicios autorizados (solo family; vacío = ninguno). */
+  familyActivityIds: readonly string[] | null;
   isOwner: boolean;
   /** Operador de la plataforma (Central admin). */
   isPlatformAdmin: boolean;
@@ -106,41 +111,70 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [schools, setSchools] = useState<School[]>([]);
   const [schoolRole, setSchoolRole] = useState<SchoolRole | null>(null);
+  const [familyGradeId, setFamilyGradeId] = useState<"grade-1" | "grade-2" | null>(null);
+  const [familyActivityIds, setFamilyActivityIds] = useState<readonly string[] | null>(null);
   const [avatarColor, setAvatarColor] = useState<string | null>(null);
   const [avatarInitials, setAvatarInitials] = useState("");
   const [schoolBootstrapError, setSchoolBootstrapError] = useState<string | null>(null);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [actingSchool, setActingSchool] = useState<School | null>(null);
 
-  const applySchools = useCallback(async (list: School[], userId?: string | null) => {
-    setSchools(list);
-    const primary = list[0];
-    if (!primary || !userId) {
-      setSchoolRole(null);
-      setAvatarColor(null);
-      setAvatarInitials("");
-      return;
-    }
-    const [role, membership] = await Promise.all([
-      fetchMyRole(primary.id),
-      fetchMyMembershipAvatar(primary.id, userId),
-    ]);
-    setSchoolRole(role);
-    if (role === "owner" || membership?.role === "owner") {
-      setAvatarColor(OWNER_AVATAR_COLOR);
-      setAvatarInitials(OWNER_AVATAR_INITIALS);
-      return;
-    }
-    setAvatarColor(normalizeHexColor(membership?.avatar_color) ?? null);
-    setAvatarInitials(
-      teacherInitials(membership?.first_name, membership?.last_name_1, null) || "?",
-    );
+  const clearFamilyAccess = useCallback(() => {
+    setFamilyGradeId(null);
+    setFamilyActivityIds(null);
   }, []);
+
+  const applySchools = useCallback(
+    async (list: School[], userId?: string | null, email?: string | null) => {
+      setSchools(list);
+      const primary = list[0];
+      if (!primary || !userId) {
+        setSchoolRole(null);
+        clearFamilyAccess();
+        setAvatarColor(null);
+        setAvatarInitials("");
+        return;
+      }
+      const [role, membership] = await Promise.all([
+        fetchMyRole(primary.id),
+        fetchMyMembershipAvatar(primary.id, userId),
+      ]);
+      setSchoolRole(role);
+      if (role === "family") {
+        const access = await listMyFamilyAccess();
+        if (access.ok) {
+          setFamilyGradeId(access.gradeId);
+          setFamilyActivityIds(access.activityIds);
+        } else {
+          setFamilyGradeId(membership?.grade_id ?? null);
+          setFamilyActivityIds([]);
+        }
+        setAvatarColor(normalizeHexColor(membership?.avatar_color) ?? null);
+        // Chip: iniciales guardadas en alta (first_name = 2 letras); si faltan, email.
+        const storedChip = (membership?.first_name ?? "").trim().toUpperCase();
+        const chipFromStore = /^[A-Z]{2}$/.test(storedChip) ? storedChip : "";
+        setAvatarInitials(chipFromStore || teacherInitials(null, null, email) || "FA");
+        return;
+      }
+      clearFamilyAccess();
+      if (role === "owner" || membership?.role === "owner") {
+        setAvatarColor(OWNER_AVATAR_COLOR);
+        setAvatarInitials(OWNER_AVATAR_INITIALS);
+        return;
+      }
+      setAvatarColor(normalizeHexColor(membership?.avatar_color) ?? null);
+      setAvatarInitials(
+        teacherInitials(membership?.first_name, membership?.last_name_1, email) || "?",
+      );
+    },
+    [clearFamilyAccess],
+  );
 
   const refreshSchools = useCallback(async () => {
     if (!configured || !session) {
       setSchools([]);
       setSchoolRole(null);
+      clearFamilyAccess();
       setAvatarColor(null);
       setAvatarInitials("");
       return;
@@ -159,13 +193,13 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     const list = await fetchMySchools();
-    await applySchools(list, session.user.id);
-  }, [configured, session, applySchools, actingSchool]);
+    await applySchools(list, session.user.id, session.user.email);
+  }, [configured, session, applySchools, actingSchool, clearFamilyAccess]);
 
   const runBootstrap = useCallback(async () => {
     const { schools: next, error } = await syncPendingSchool();
-    const uid = (await getSupabase().auth.getSession()).data.session?.user.id ?? null;
-    await applySchools(next, uid);
+    const sess = (await getSupabase().auth.getSession()).data.session;
+    await applySchools(next, sess?.user.id ?? null, sess?.user.email ?? null);
     setSchoolBootstrapError(error);
   }, [applySchools]);
 
@@ -180,6 +214,7 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
         setSession(null);
         setSchools([]);
         setSchoolRole(null);
+        clearFamilyAccess();
         setAvatarColor(null);
         setAvatarInitials("");
         setSchoolBootstrapError(null);
@@ -196,7 +231,7 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         setSchoolBootstrapError(null);
         setSession(next);
-        void applySchools([], next.user.id);
+        void applySchools([], next.user.id, next.user.email);
         return;
       }
       // No publicar sesión si el docente está desactivado / sin colegio (evita salto a Welcome).
@@ -210,6 +245,7 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
         setSession(null);
         setSchools([]);
         setSchoolRole(null);
+        clearFamilyAccess();
         setAvatarColor(null);
         setAvatarInitials("");
         setSchoolBootstrapError(null);
@@ -223,7 +259,7 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
       if (platformAdmin) {
         setActingSchool(null);
         setSchoolBootstrapError(null);
-        await applySchools([], next.user.id);
+        await applySchools([], next.user.id, next.user.email);
         setAvatarColor(OWNER_AVATAR_COLOR);
         setAvatarInitials("AD");
         setSession(next);
@@ -232,7 +268,7 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
       // Colegios antes que session: el header no debe mostrar el placeholder de alta de owner.
       const { schools: list, error } = await syncPendingSchool();
       if (cancelled) return;
-      await applySchools(list, next.user.id);
+      await applySchools(list, next.user.id, next.user.email);
       setSchoolBootstrapError(error);
       setSession(next);
     };
@@ -263,18 +299,20 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       sub.subscription.unsubscribe();
     };
-  }, [configured, applySchools]);
+  }, [configured, applySchools, clearFamilyAccess]);
 
   const signOut = useCallback(async () => {
+    await releaseFamilySession();
     await supabaseSignOut();
     setSchools([]);
     setSchoolRole(null);
+    clearFamilyAccess();
     setAvatarColor(null);
     setAvatarInitials("");
     setSchoolBootstrapError(null);
     setIsPlatformAdmin(false);
     setActingSchool(null);
-  }, []);
+  }, [clearFamilyAccess]);
 
   const enterSchoolAsAdmin = useCallback(
     (
@@ -298,19 +336,21 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
       setActingSchool(full);
       setSchools([full]);
       setSchoolRole("owner");
+      clearFamilyAccess();
       setAvatarColor(OWNER_AVATAR_COLOR);
       setAvatarInitials(OWNER_AVATAR_INITIALS);
     },
-    [isPlatformAdmin],
+    [isPlatformAdmin, clearFamilyAccess],
   );
 
   const leaveAdminSchool = useCallback(() => {
     setActingSchool(null);
     setSchools([]);
     setSchoolRole(null);
+    clearFamilyAccess();
     setAvatarColor(OWNER_AVATAR_COLOR);
     setAvatarInitials("AD");
-  }, []);
+  }, [clearFamilyAccess]);
 
   const primarySchool = actingSchool ?? schools[0] ?? null;
   const schoolPendingApproval =
@@ -328,6 +368,8 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
       schools,
       primarySchool,
       schoolRole,
+      familyGradeId,
+      familyActivityIds,
       isOwner: effectiveIsOwner,
       isPlatformAdmin,
       isActingAsSchool: Boolean(actingSchool),
@@ -348,6 +390,8 @@ export function SchoolAuthProvider({ children }: { children: ReactNode }) {
       schools,
       primarySchool,
       schoolRole,
+      familyGradeId,
+      familyActivityIds,
       effectiveIsOwner,
       isPlatformAdmin,
       actingSchool,

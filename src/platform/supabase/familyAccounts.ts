@@ -7,9 +7,25 @@ export interface FamilyAccountRow {
   membership_id: string;
   user_id: string;
   email: string | null;
+  /** Chip de 2 letras (referencia interna; p. ej. iniciales del niño). */
+  initials: string | null;
+  /** Color único de chip en el colegio (#RRGGBB). */
+  avatar_color: string | null;
   grade_id: FamilyGradeId;
   is_active: boolean;
   created_at: string;
+}
+
+/** Normaliza iniciales de chip familia: exactamente 2 letras A–Z. */
+export function normalizeFamilyInitials(raw: string): string | null {
+  const letters = raw
+    .trim()
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^A-Z]/g, "");
+  if (letters.length !== 2) return null;
+  return letters;
 }
 
 export type CreateFamilyResult =
@@ -37,6 +53,8 @@ export type AssignFamilyResult =
   | { ok: false; message: string };
 
 export type RevokeFamilyResult = { ok: true; deleted: number } | { ok: false; message: string };
+
+export type ManageFamilyResult = { ok: true } | { ok: false; message: string; detail?: string };
 
 function asArray<T>(value: unknown): T[] {
   if (Array.isArray(value)) return value as T[];
@@ -72,9 +90,17 @@ export async function listFamilyAccounts(schoolId: string): Promise<ListFamilyRe
     typeof data === "string"
       ? (JSON.parse(data) as { ok?: boolean; accounts?: unknown })
       : (data as { ok?: boolean; accounts?: unknown });
-  const accounts = asArray<FamilyAccountRow>(raw.accounts).filter(
-    (row) => row.grade_id === "grade-1" || row.grade_id === "grade-2",
-  );
+  const accounts = asArray<FamilyAccountRow>(raw.accounts)
+    .filter((row) => row.grade_id === "grade-1" || row.grade_id === "grade-2")
+    .map((row) => {
+      const colorRaw = (row.avatar_color ?? "").trim().toUpperCase();
+      const avatar_color = /^#[0-9A-F]{6}$/.test(colorRaw) ? colorRaw : null;
+      return {
+        ...row,
+        initials: normalizeFamilyInitials(row.initials ?? "") ?? null,
+        avatar_color,
+      };
+    });
   return { ok: true, accounts };
 }
 
@@ -83,6 +109,7 @@ export async function createFamilyAccount(input: {
   email: string;
   password: string;
   gradeId: FamilyGradeId;
+  initials: string;
 }): Promise<CreateFamilyResult> {
   if (!isSupabaseConfigured()) {
     return { ok: false, message: "Supabase no está configurado." };
@@ -101,6 +128,10 @@ export async function createFamilyAccount(input: {
   if (input.gradeId !== "grade-1" && input.gradeId !== "grade-2") {
     return { ok: false, message: "Curso no válido." };
   }
+  const initials = normalizeFamilyInitials(input.initials);
+  if (!initials) {
+    return { ok: false, message: "Iniciales: exactamente 2 letras (A–Z)." };
+  }
 
   const { data, error } = await getSupabase().functions.invoke("manage-family", {
     body: {
@@ -109,6 +140,7 @@ export async function createFamilyAccount(input: {
       email,
       password: input.password,
       gradeId: input.gradeId,
+      initials,
     },
   });
 
@@ -238,4 +270,45 @@ export async function revokeFamilyActivities(input: {
     return { ok: false, message: payload?.message ?? "No se pudo revocar." };
   }
   return { ok: true, deleted: Number(payload.deleted ?? 0) };
+}
+
+async function invokeManageFamily(
+  action: "activate" | "deactivate" | "remove",
+  membershipId: string,
+): Promise<ManageFamilyResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, message: "Supabase no está configurado." };
+  }
+  const id = membershipId.trim();
+  if (!id) {
+    return { ok: false, message: "Cuenta no válida." };
+  }
+
+  const { data, error } = await getSupabase().functions.invoke("manage-family", {
+    body: { action, membershipId: id },
+  });
+
+  const payload = data as { ok?: boolean; message?: string; detail?: string } | null;
+  if (error && !payload) {
+    return { ok: false, message: error.message || "No se pudo completar la operación." };
+  }
+  if (!payload?.ok) {
+    return {
+      ok: false,
+      message: payload?.message ?? "No se pudo completar la operación.",
+      detail: payload?.detail,
+    };
+  }
+  return { ok: true };
+}
+
+export function setFamilyAccountActive(
+  membershipId: string,
+  active: boolean,
+): Promise<ManageFamilyResult> {
+  return invokeManageFamily(active ? "activate" : "deactivate", membershipId);
+}
+
+export function removeFamilyAccount(membershipId: string): Promise<ManageFamilyResult> {
+  return invokeManageFamily("remove", membershipId);
 }

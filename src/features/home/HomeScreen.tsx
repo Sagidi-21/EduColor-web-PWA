@@ -85,6 +85,7 @@ export function HomeScreen({
     signOut,
     isOwner,
     schoolRole,
+    familyGradeId,
     avatarColor,
     avatarInitials,
   } = useSchoolAuth();
@@ -92,9 +93,19 @@ export function HomeScreen({
   const headerAvatarBg = isOwner ? OWNER_AVATAR_COLOR : (avatarColor ?? "#2563EB");
   const headerAvatarFg = avatarTextColor(headerAvatarBg);
   const visibleModes = modes.filter((mode) => !(isFamily && mode.staffOnly));
+  const visibleAulas =
+    isFamily && familyGradeId
+      ? aulas.filter((aula) => aula.grade === (familyGradeId === "grade-2" ? 2 : 1))
+      : aulas;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [bootstrapBusy, setBootstrapBusy] = useState(false);
-  const selected = aulas.find((aula) => aula.id === selectedId);
+  const selectedIdEffective =
+    selectedId && visibleAulas.some((aula) => aula.id === selectedId)
+      ? selectedId
+      : isFamily
+        ? (visibleAulas[0]?.id ?? null)
+        : selectedId;
+  const selected = visibleAulas.find((aula) => aula.id === selectedIdEffective);
   // Nombre del colegio; nunca el copy de alta de owner en la cabecera del docente.
   const schoolLabel = demoMode
     ? "Modo DEMO"
@@ -201,17 +212,19 @@ export function HomeScreen({
             Vista previa · tarjetas de curso (rama feature/course-cards-preview)
           </p>
           <div className="home__grade-grid">
-            {aulas.map((aula) => {
+            {visibleAulas.map((aula) => {
               const meta = gradeMetadata[aula.grade as 1 | 2];
               if (!meta) return null;
               const fullLabel = getAulaLabel(aula, aulas);
-              const sameGradeCount = aulas.filter((item) => item.grade === aula.grade).length;
+              const sameGradeCount = visibleAulas.filter(
+                (item) => item.grade === aula.grade,
+              ).length;
               const subtitle = sameGradeCount === 1 ? "Primaria" : aula.letter;
               return (
                 <button
                   key={aula.id}
                   type="button"
-                  className={`grade-card grade-card--tilt ${selectedId === aula.id ? "grade-card--selected" : ""}`}
+                  className={`grade-card grade-card--tilt ${selectedIdEffective === aula.id ? "grade-card--selected" : ""}`}
                   aria-label={fullLabel}
                   style={
                     {
@@ -239,7 +252,7 @@ export function HomeScreen({
                     <span className="grade-card__label">{subtitle}</span>
                   </span>
                   <span className="grade-card__age">{meta.age}</span>
-                  {selectedId === aula.id && <span className="grade-card__check">✓</span>}
+                  {selectedIdEffective === aula.id && <span className="grade-card__check">✓</span>}
                 </button>
               );
             })}
@@ -275,7 +288,10 @@ export function HomeScreen({
                   onPointerLeave={(e: ReactPointerEvent<HTMLButtonElement>) => {
                     resetCardTilt(e.currentTarget);
                   }}
-                  onClick={() => onNavigate(mode.id)}
+                  onClick={() => {
+                    if (selectedIdEffective) selectAula(selectedIdEffective);
+                    onNavigate(mode.id);
+                  }}
                 >
                   <span className="mode-card__sheen" aria-hidden />
                   <span className="mode-card__icon-wrap" aria-hidden>

@@ -5,6 +5,7 @@ import type {
   CurriculumLevelId,
   GradeId,
 } from "../../core/content/contracts";
+import { useSchoolAuth } from "../../core/context/SchoolAuthContext";
 import { isDemoActivityAllowed, readDemoMode } from "../../core/demo/demoMode";
 import { ExerciseSessionContext } from "./ExerciseSessionContext";
 import { getCurrentLevelIndex, resolveLevelFromIndex, type LevelIndex } from "./levelSelect";
@@ -32,6 +33,7 @@ export interface ExerciseSessionContextValue {
 }
 
 export function ExerciseSessionProvider({ children }: { children: ReactNode }) {
+  const { schoolRole, familyActivityIds } = useSchoolAuth();
   const [session, setSession] = useState<ExerciseSession | null>(null);
   const [catalogGradeId, setCatalogGradeId] = useState<GradeId | null>(null);
 
@@ -39,6 +41,14 @@ export function ExerciseSessionProvider({ children }: { children: ReactNode }) {
     // Contención DEMO: no lanzar actividades fuera de la allowlist.
     // No protege el bundle; solo evita el bypass del catálogo vía consola/estado.
     if (readDemoMode() && !isDemoActivityAllowed(data.activity.id)) {
+      return;
+    }
+    // Contención familia (F3): solo ejercicios autorizados.
+    if (
+      schoolRole === "family" &&
+      familyActivityIds &&
+      !familyActivityIds.includes(data.activity.id)
+    ) {
       return;
     }
     setSession({ ...data, seed: Date.now() });

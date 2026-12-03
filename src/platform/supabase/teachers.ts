@@ -300,15 +300,16 @@ export async function fetchMyMembershipAvatar(
   schoolId: string,
   userId: string,
 ): Promise<{
-  role: "owner" | "teacher" | null;
+  role: "owner" | "teacher" | "family" | null;
   avatar_color: string | null;
   first_name: string | null;
   last_name_1: string | null;
+  grade_id: "grade-1" | "grade-2" | null;
 } | null> {
   if (!isSupabaseConfigured() || !userId) return null;
   const { data, error } = await getSupabase()
     .from("school_memberships")
-    .select("role, avatar_color, first_name, last_name_1")
+    .select("role, avatar_color, first_name, last_name_1, grade_id")
     .eq("school_id", schoolId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -316,12 +317,16 @@ export async function fetchMyMembershipAvatar(
     console.error("[teachers] fetchMyMembershipAvatar", error);
     return null;
   }
-  const role = data.role === "owner" || data.role === "teacher" ? data.role : null;
+  const role =
+    data.role === "owner" || data.role === "teacher" || data.role === "family" ? data.role : null;
+  const gradeRaw = data.grade_id;
+  const grade_id = gradeRaw === "grade-1" || gradeRaw === "grade-2" ? gradeRaw : null;
   return {
     role,
     avatar_color: data.avatar_color ?? null,
     first_name: data.first_name ?? null,
     last_name_1: data.last_name_1 ?? null,
+    grade_id: role === "family" ? grade_id : null,
   };
 }
 

@@ -21,6 +21,11 @@ import {
 import { getSupabase, isSupabaseConfigured } from "../platform/supabase/client";
 import { AdminHubScreen, type AdminView } from "../features/admin/AdminHubScreen";
 import { WaitingApprovalScreen } from "../features/admin/WaitingApprovalScreen";
+import { FamilySessionClosedNotice } from "../features/familias/FamilySessionClosedNotice";
+import {
+  clearFamilySessionReplacedNotice,
+  hasFamilySessionReplacedNotice,
+} from "../platform/supabase/familyAccess";
 import { AuthBusyPlaceholder } from "./AuthBusyPlaceholder";
 import { AuthenticatedSession } from "./AuthenticatedSession";
 import { BootAccessFlow } from "./BootAccessFlow";
@@ -230,6 +235,20 @@ export function AppShell() {
       />
     );
   };
+
+  // Flag en sessionStorage: sobrevive al signOut (el gate de familia lo marca al ser sustituido).
+  if (hasFamilySessionReplacedNotice()) {
+    return (
+      <FamilySessionClosedNotice
+        onDismiss={() => {
+          clearFamilySessionReplacedNotice();
+          setPreferLoginAccess(true);
+          setForceAuth(true);
+          setBootDone(true);
+        }}
+      />
+    );
+  }
 
   if (inviteToken) {
     return (
