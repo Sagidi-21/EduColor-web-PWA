@@ -191,3 +191,67 @@
 .ops__stage:has(.ami__board) > .ami__between {
   margin-bottom: 2.025rem;
 }
+
+/* Tablet horizontal: enunciado, dibujo y respuestas caben en pantalla. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .ops__stage:has(.ami__board) {
+    padding: 8px 12px 8px;
+  }
+
+  .ops__stage:has(.ami__board) > .ami__question {
+    margin-bottom: 10px;
+  }
+
+  .ops__stage:has(.ami__board) > .ami__board {
+    margin-bottom: 8px;
+  }
+
+  .ops__stage:has(.ami__board) > .ami__between {
+    margin-bottom: 8px;
+  }
+
+  .ami__question {
+    font-size: clamp(16px, 3.2vh, 22px);
+    max-width: 100%;
+  }
+
+  .ami__board {
+    gap: 16px;
+    padding: 0;
+  }
+
+  .ami__tenframe {
+    width: min(100%, 220px);
+    flex-basis: 220px;
+    gap: 5px;
+    padding: 8px;
+    border-radius: 12px;
+  }
+
+  .ami__cell {
+    border-radius: 8px;
+    border-width: 2px;
+  }
+
+  .ami__tenframe-label {
+    font-size: clamp(28px, 5.5vh, 40px);
+    gap: 0.4rem;
+  }
+
+  .ami__between {
+    min-height: 8px;
+  }
+
+  .ami__options {
+    gap: 8px;
+    width: min(100%, 560px);
+  }
+
+  .ami__opt {
+    min-height: 52px;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: clamp(22px, 4.2vh, 32px);
+    border-radius: 12px;
+  }
+}
