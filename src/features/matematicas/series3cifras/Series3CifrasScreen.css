@@ -178,3 +178,47 @@
     transform: none;
   }
 }
+
+/* Tablet horizontal: la serie de cinco casillas cabe sin recortarse. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .ser3c__stage {
+    padding: 10px 12px 12px;
+    gap: 8px;
+  }
+
+  .ser3c__question {
+    font-size: clamp(18px, 3.2vh, 24px);
+  }
+
+  .ser3c__dir {
+    font-size: 18px;
+  }
+
+  .ser3c__sequence {
+    gap: 22px;
+  }
+
+  .ser3c__box {
+    width: 84px;
+    height: 72px;
+    border-radius: 12px;
+    font-size: 1.7rem;
+  }
+
+  .ser3c__arrow {
+    right: -11px;
+    font-size: 1.1rem;
+  }
+
+  .ser3c__options {
+    gap: 12px;
+  }
+
+  .ser3c__opt {
+    min-width: 72px;
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 1.25rem;
+    border-radius: 12px;
+  }
+}

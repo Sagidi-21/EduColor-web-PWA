@@ -317,3 +317,45 @@
     height: 20px;
   }
 }
+
+/* Tablet horizontal: el enunciado no tapa las tarjetas. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .rel2__main {
+    justify-content: flex-start;
+    padding: 62px 12px 8px;
+  }
+
+  .rel2__instruction {
+    top: 6px;
+    padding: 0 12px;
+    font-size: clamp(16px, 3vh, 22px);
+  }
+
+  .rel2__columns {
+    gap: 4.5rem;
+  }
+
+  .rel2__columns.rel2__columns--rows {
+    gap: 1.6rem;
+  }
+
+  .rel2__columns--rows .rel2__item {
+    max-width: min(22vw, 9.5rem);
+  }
+
+  .rel2__item {
+    padding: 6px 8px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+
+  .rel2__text-box {
+    font-size: 15px;
+  }
+
+  .rel2__img,
+  .rel2__img--suelta {
+    width: 18px;
+    height: 18px;
+  }
+}

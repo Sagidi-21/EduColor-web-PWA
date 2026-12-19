@@ -245,3 +245,32 @@
     transform: none;
   }
 }
+
+/* Tablet horizontal: los cuatro ábacos caben y el enunciado no se corta. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .aba__stage {
+    gap: 8px;
+    padding: 8px 12px 8px;
+  }
+
+  .aba__question {
+    font-size: clamp(16px, 3.2vh, 22px);
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+
+  .aba__body--find .aba__options {
+    gap: 8px;
+  }
+
+  .aba__opt--abaco {
+    min-width: 0;
+    padding: 4px 6px;
+    border-radius: 12px;
+  }
+
+  .aba__opt--abaco .aba__svg {
+    max-height: 148px;
+  }
+}
