@@ -152,6 +152,42 @@
   gap: 8px;
 }
 
+/* Tablet horizontal: cuerpo, pregunta y opciones caben enteros. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .c3d__stage {
+    gap: 8px;
+    padding: 8px 12px 8px;
+  }
+
+  .c3d__shape-wrap {
+    min-height: 0;
+    margin: 0;
+  }
+
+  .c3d__svg {
+    width: 112px !important;
+    height: auto !important;
+  }
+
+  .c3d__question {
+    font-size: clamp(16px, 3.2vh, 22px);
+    max-width: 100%;
+  }
+
+  .c3d__options {
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .c3d__opt {
+    min-width: 96px;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 18px;
+    border-radius: 12px;
+  }
+}
+
 @media (max-width: 480px) {
   .c3d__opt {
     flex: 1 1 100%;

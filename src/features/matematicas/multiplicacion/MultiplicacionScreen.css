@@ -454,3 +454,102 @@
     transition: none;
   }
 }
+
+/* Tablet horizontal: unir tablas y escribir con numpad caben en pantalla. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .mul__main {
+    justify-content: flex-start;
+    padding: 64px 8px 8px;
+  }
+
+  .mul__instruction {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    font-size: clamp(16px, 3vh, 22px);
+  }
+
+  .mul__columns.mul__columns--rows {
+    gap: 1.2rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .mul__columns--rows .mul__col {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .mul__item {
+    min-height: 40px;
+    padding: 4px 8px;
+    border-radius: 10px;
+  }
+
+  .mul__item--op,
+  .mul__item--res {
+    min-width: 0;
+  }
+
+  .mul__op,
+  .mul__res {
+    font-size: 1rem;
+  }
+
+  .mul__write-board {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 52px 8px 8px;
+  }
+
+  .mul__write-hint {
+    top: 6px;
+    left: 8px;
+    right: 8px;
+    font-size: clamp(14px, 2.6vh, 18px);
+  }
+
+  .mul__cards {
+    gap: 6px;
+  }
+
+  .mul__card {
+    min-height: 0;
+    padding: 6px 8px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+
+  .mul__token {
+    font-size: 1.3rem;
+  }
+
+  .mul__card-q,
+  .mul__card--wide .mul__card-q {
+    font-size: 0.92rem;
+  }
+
+  .mul__digit {
+    width: 2rem;
+    height: 2.15rem;
+    font-size: 1.35rem;
+    border-radius: 8px;
+  }
+
+  .mul__write-panel {
+    gap: 8px;
+    padding: 6px;
+  }
+
+  .mul__write-panel .shared-numpad__key {
+    width: clamp(40px, 6.2vh, 52px);
+    height: clamp(34px, 5.4vh, 46px);
+    font-size: clamp(15px, 2.5vh, 20px);
+  }
+
+  .mul__write-panel .dab__canvas {
+    width: clamp(108px, 18vh, 150px);
+    height: clamp(108px, 18vh, 150px);
+  }
+}
