@@ -347,6 +347,65 @@
   height: clamp(96px, 13vw, 152px);
 }
 
+/* Tablet horizontal: suma/resta caben con el numpad abajo. PDI ≥1500 no cambia. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .ops__exercise {
+    gap: clamp(20px, 5vw, 64px);
+  }
+
+  .ops__emoji-img {
+    width: clamp(40px, 7.2vh, 64px);
+    height: clamp(40px, 7.2vh, 64px);
+  }
+
+  .ops__stage {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .ops__vertical {
+    grid-template-columns: clamp(32px, 5vw, 48px) repeat(var(--ncols, 1), clamp(72px, 11vw, 108px));
+  }
+
+  .ops__vcell,
+  .ops__vbox {
+    width: clamp(72px, 11vw, 108px);
+    height: clamp(54px, 9.6vh, 82px);
+    font-size: clamp(30px, 6.2vh, 50px);
+  }
+
+  .ops__vcell--sym {
+    width: clamp(32px, 5vw, 48px);
+    height: clamp(54px, 9.6vh, 82px);
+    font-size: clamp(26px, 5.2vh, 42px);
+  }
+
+  .ops__vdivider {
+    height: 4px;
+    margin: 4px 0 6px;
+  }
+
+  .ops__vertical .dab {
+    width: clamp(72px, 11vw, 108px);
+  }
+
+  .ops__vertical .dab__canvas {
+    width: clamp(60px, 10vh, 86px);
+    height: clamp(60px, 10vh, 86px);
+  }
+
+  .ops__footer {
+    padding: 8px 12px 10px;
+    gap: 8px;
+  }
+
+  .ops__footer .shared-numpad__key {
+    width: clamp(50px, 7.8vh, 66px);
+    height: clamp(40px, 6.4vh, 54px);
+    font-size: clamp(17px, 3vh, 24px);
+  }
+}
+
 /* -- Botones de opci�n (motores U9: graficoBarras, inventarProblema, menuCafeteria, monedasBilletes) -- */
 @media (min-width: 1500px) {
   .ops__body--with-numpad {
