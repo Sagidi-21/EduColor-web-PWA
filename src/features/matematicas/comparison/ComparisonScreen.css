@@ -263,3 +263,76 @@
   /* azul, igual que Electron */
   color: #fff;
 }
+
+/* Tablet horizontal: las cajas no crecen y los dibujos se adaptan al hueco. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .cmp__arena {
+    min-height: 0;
+    padding: 8px 12px;
+  }
+
+  .cmp__scale {
+    width: 40px;
+    font-size: 24px;
+  }
+
+  .cmp__box {
+    min-width: 0;
+    min-height: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    container-type: size;
+  }
+
+  .cmp__objects {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: center;
+    justify-items: center;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .cmp__objects img {
+    width: min(90px, 100%, calc((100cqh - 22px) / 2));
+    height: min(90px, 100%, calc((100cqh - 22px) / 2));
+  }
+
+  .cmp__objects:has(img:nth-child(7)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .cmp__objects:has(img:nth-child(7)) img {
+    width: min(68px, 100%, calc((100cqh - 20px) / 3));
+    height: min(68px, 100%, calc((100cqh - 20px) / 3));
+  }
+
+  .cmp__objects:has(img:nth-child(11)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .cmp__objects:has(img:nth-child(11)) img {
+    width: min(58px, 100%, calc((100cqh - 18px) / 3));
+    height: min(58px, 100%, calc((100cqh - 18px) / 3));
+  }
+
+  .cmp__objects:has(img:nth-child(16)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .cmp__objects:has(img:nth-child(16)) img {
+    width: min(52px, 100%, calc((100cqh - 18px) / 4));
+    height: min(52px, 100%, calc((100cqh - 18px) / 4));
+  }
+}
