@@ -279,7 +279,7 @@
 /* Tablet horizontal: el enunciado, el gráfico y las opciones caben en pantalla. */
 @media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
   .gb .ops__stage {
-    justify-content: flex-start;
+    justify-content: center;
     gap: 8px;
     padding: 8px 12px 4px;
   }
