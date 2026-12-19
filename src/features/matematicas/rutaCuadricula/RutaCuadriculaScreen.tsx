@@ -209,41 +209,53 @@ export function RutaCuadriculaScreen({
       />
 
       <div className={`ops__stage ${stageClass}`}>
-        <div className="rutac__container" role="group" aria-label="Tablero de la ruta">
-          <div
-            className="rutac__grid"
-            style={{
-              gridTemplateColumns: `repeat(${current.gridSize.cols}, var(--rutac-celda, 56px))`,
-            }}
-          >
-            {Array.from({ length: current.gridSize.rows * current.gridSize.cols }).map((_, i) => {
-              const x = i % current.gridSize.cols;
-              const y = Math.floor(i / current.gridSize.cols);
+        <div
+          className="rutac__container"
+          role="group"
+          aria-label="Tablero de la ruta"
+          style={
+            {
+              "--rutac-cols": current.gridSize.cols,
+              "--rutac-rows": current.gridSize.rows,
+            } as React.CSSProperties
+          }
+        >
+          <div className="rutac__board">
+            <div
+              className="rutac__grid"
+              style={{
+                gridTemplateColumns: `repeat(${current.gridSize.cols}, var(--rutac-celda, 56px))`,
+              }}
+            >
+              {Array.from({ length: current.gridSize.rows * current.gridSize.cols }).map((_, i) => {
+                const x = i % current.gridSize.cols;
+                const y = Math.floor(i / current.gridSize.cols);
 
-              const isStart = x === current.start.x && y === current.start.y;
-              const isEnd = x === current.end.x && y === current.end.y;
-              const isObstacle = current.obstacles.some((o) => o.x === x && o.y === y);
+                const isStart = x === current.start.x && y === current.start.y;
+                const isEnd = x === current.end.x && y === current.end.y;
+                const isObstacle = current.obstacles.some((o) => o.x === x && o.y === y);
 
-              let cls = "rutac__cell";
-              if (isStart) cls += " rutac__cell--start";
-              if (isEnd) cls += " rutac__cell--end";
+                let cls = "rutac__cell";
+                if (isStart) cls += " rutac__cell--start";
+                if (isEnd) cls += " rutac__cell--end";
 
-              return (
-                <div key={`${x}-${y}`} className={cls}>
-                  {isObstacle && (
-                    <span className="rutac__obstacle" aria-hidden="true">
-                      🌳
-                    </span>
-                  )}
-                  {isEnd && !isObstacle && <span aria-hidden="true">🏫</span>}
-                  {session.avatarPos.x === x && session.avatarPos.y === y && (
-                    <span className="rutac__avatar" aria-hidden="true">
-                      🚶
-                    </span>
-                  )}
-                </div>
-              );
-            })}
+                return (
+                  <div key={`${x}-${y}`} className={cls}>
+                    {isObstacle && (
+                      <span className="rutac__obstacle" aria-hidden="true">
+                        🌳
+                      </span>
+                    )}
+                    {isEnd && !isObstacle && <span aria-hidden="true">🏫</span>}
+                    {session.avatarPos.x === x && session.avatarPos.y === y && (
+                      <span className="rutac__avatar" aria-hidden="true">
+                        🚶
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <div className="rutac__sequence" aria-label="Secuencia de direcciones">
