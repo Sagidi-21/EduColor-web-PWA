@@ -309,3 +309,76 @@
     transition: none;
   }
 }
+
+/* Tablet horizontal: la columna de tres sumandos y el teclado caben juntos. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .sumall__body--split {
+    padding: 8px;
+  }
+
+  .sumall__body--split .sumall__stage {
+    padding: 0 8px 4px;
+    justify-content: center;
+  }
+
+  .sumall__body--split .sumall__grid {
+    grid-template-columns: 3.1rem 4rem 4rem 1.2rem;
+    row-gap: 0.28rem;
+  }
+
+  .sumall__body--split .sumall__digit {
+    font-size: 2.35rem;
+    min-width: 2.4rem;
+  }
+
+  .sumall__body--split .sumall__op {
+    font-size: 2.15rem;
+  }
+
+  .sumall__body--split .sumall__col-label {
+    font-size: 0.9rem;
+  }
+
+  .sumall__body--split .sumall__carry-label {
+    font-size: 0.78rem;
+  }
+
+  .sumall__body--split .sumall__separator {
+    height: 4px;
+    margin: 0.2rem 0 0.2rem 3.1rem;
+    width: calc(4rem + 4rem);
+  }
+
+  .sumall__body--split .sumall__box {
+    width: 3.15rem;
+    height: 3.15rem;
+    font-size: 1.7rem;
+    border-radius: 10px;
+  }
+
+  .sumall__body--split .sumall__box:nth-child(3) {
+    width: 2.4rem;
+    height: 2.4rem;
+    font-size: 1.3rem;
+  }
+
+  .sumall__side-panel {
+    padding: 0 6px 4px;
+    gap: 8px;
+  }
+
+  .sumall__side-hint {
+    font-size: 1.05rem;
+  }
+
+  .sumall__body--split .shared-numpad__key {
+    width: clamp(40px, 6.2vh, 52px);
+    height: clamp(34px, 5.4vh, 46px);
+    font-size: clamp(15px, 2.5vh, 20px);
+  }
+
+  .sumall__body--split .dab__canvas {
+    width: clamp(108px, 18vh, 156px);
+    height: clamp(108px, 18vh, 156px);
+  }
+}

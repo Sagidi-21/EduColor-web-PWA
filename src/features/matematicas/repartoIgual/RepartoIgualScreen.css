@@ -210,3 +210,68 @@
     border-top: 0;
   }
 }
+
+/* Tablet horizontal: enunciado, grupos y teclado lateral caben con el zoom de aula. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .reparto .ops__body--with-numpad {
+    flex-direction: row;
+  }
+
+  .reparto .ops__body--with-numpad .ops__stage {
+    flex: 2 1 0;
+    min-width: 0;
+    justify-content: flex-start;
+    padding: 8px 10px;
+  }
+
+  .reparto__container {
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  .reparto__text {
+    font-size: clamp(18px, 3.2vh, 24px);
+    line-height: 1.25;
+    max-width: 100%;
+  }
+
+  .reparto__visual {
+    gap: 8px;
+  }
+
+  .reparto__total-items {
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .reparto__item {
+    width: 12px;
+    height: 12px;
+  }
+
+  .reparto__groups {
+    gap: 8px;
+  }
+
+  .reparto__group-box {
+    width: 52px;
+    height: 52px;
+    font-size: 1.3rem;
+    border-width: 3px;
+    border-radius: 12px;
+  }
+
+  .reparto .ops__body--with-numpad .ops__footer {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding: 8px 6px;
+    gap: 8px;
+  }
+
+  .reparto .ops__body--with-numpad .ops__footer .shared-numpad__key {
+    width: clamp(40px, 6.2vh, 52px);
+    height: clamp(34px, 5.4vh, 46px);
+    font-size: clamp(15px, 2.5vh, 20px);
+  }
+}

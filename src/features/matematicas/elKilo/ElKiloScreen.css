@@ -142,3 +142,51 @@
     transform: none;
   }
 }
+
+/* Tablet horizontal: enunciado, imágenes y opciones caben bajo la cabecera. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .kil .ops__stage {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 12px 4px;
+  }
+
+  .kil__question {
+    font-size: clamp(18px, 3.2vh, 24px);
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .kil__card {
+    gap: 8px;
+  }
+
+  .kil__img {
+    width: 88px;
+    height: 88px;
+  }
+
+  .kil__ref-img {
+    width: 56px;
+    height: 56px;
+  }
+
+  .kil__images {
+    gap: 12px;
+  }
+
+  .kil .ops__footer {
+    padding: 6px 12px 8px;
+  }
+
+  .kil__opts {
+    gap: 12px;
+  }
+
+  .kil__opt {
+    min-width: 110px;
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 18px;
+  }
+}

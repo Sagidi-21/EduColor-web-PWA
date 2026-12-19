@@ -185,3 +185,45 @@
     transform: none;
   }
 }
+
+/* Tablet horizontal: el tablero experto y los mandos caben bajo la cabecera. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .rutac .ops__stage {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 10px 6px;
+  }
+
+  .rutac__container {
+    --rutac-celda: clamp(32px, 6.2vh, 42px);
+    gap: 8px;
+  }
+
+  .rutac__cell {
+    font-size: 1.15rem;
+  }
+
+  .rutac__obstacle,
+  .rutac__avatar {
+    font-size: 1.25rem;
+  }
+
+  .rutac__sequence {
+    min-height: 36px;
+    padding: 4px 8px;
+    max-width: 360px;
+  }
+
+  .rutac__seq-item {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+  }
+
+  .rutac__btn {
+    width: 42px;
+    height: 42px;
+    font-size: 1.35rem;
+    border-radius: 10px;
+  }
+}
