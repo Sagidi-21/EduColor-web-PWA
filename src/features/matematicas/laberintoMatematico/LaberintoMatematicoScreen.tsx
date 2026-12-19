@@ -133,6 +133,18 @@ const SVG_LINES: [number, number, number, number][] = [
   [780, vy(COL_Y.box3) + 57, 900, vy(COL_Y.box3) + 57], // G→H (bajo la fila)
 ];
 
+/** Clase por flecha: en tablet de 1.º se mueve solo la columna izquierda y la fila superior. */
+const SVG_ARROW_KIND = [
+  "top",
+  "top",
+  "top",
+  "col-first",
+  "col-right",
+  "col-first",
+  "col-right",
+  "bottom",
+] as const;
+
 /** Flecha como path cerrado: interior blanco + borde primary (sin marker). */
 function arrowPath(x1: number, y1: number, x2: number, y2: number): string {
   const dx = x2 - x1;
@@ -508,7 +520,9 @@ export function LaberintoMatematicoScreen({
   if (!ex) return <NoExerciseNotice activityTitle={activity.title} onExit={onExit} />;
 
   return (
-    <div className={`lm-wrap ${celebrating ? "lm-wrap--celebrating" : ""} ${className || ""}`}>
+    <div
+      className={`lm-wrap ${grade === "1" ? "lm-wrap--grade-1" : ""} ${celebrating ? "lm-wrap--celebrating" : ""} ${className || ""}`}
+    >
       {!celebrating && (
         <ActivityHeader
           onExit={onExit}
@@ -545,7 +559,11 @@ export function LaberintoMatematicoScreen({
               aria-hidden="true"
             >
               {SVG_LINES.map(([x1, y1, x2, y2], i) => (
-                <path key={i} className="lm-arrow" d={arrowPath(x1, y1, x2, y2)} />
+                <path
+                  key={i}
+                  className={`lm-arrow lm-arrow--${SVG_ARROW_KIND[i]}`}
+                  d={arrowPath(x1, y1, x2, y2)}
+                />
               ))}
             </svg>
 

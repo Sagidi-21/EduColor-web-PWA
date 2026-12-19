@@ -397,6 +397,16 @@
   .lm-node span {
     font-size: clamp(0.65rem, 1.8vh, 0.95rem);
   }
+
+  /* 1.º: la primera columna de flechas sale de detrás del numpad; la fila superior sube un poco. */
+  .lm-wrap--grade-1 .lm-arrow--col-first {
+    /* El SVG escala el viewBox: estos px son unidades del tablero, no píxeles de pantalla. */
+    transform: translateX(62px);
+  }
+
+  .lm-wrap--grade-1 .lm-arrow--top {
+    transform: translateY(-16px);
+  }
 }
 
 /* ── Pie (legacy / otros usos) ───────────────────────────────────────────── */
