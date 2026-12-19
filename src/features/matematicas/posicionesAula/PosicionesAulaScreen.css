@@ -197,6 +197,38 @@
   gap: 0.5rem;
 }
 
+/* Tablet horizontal: pregunta y todas las respuestas caben en pantalla. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .pos__stage {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .pos__card {
+    gap: 12px;
+  }
+
+  .pos__qa {
+    gap: 14px;
+  }
+
+  .pos__question {
+    font-size: clamp(18px, 3.4vh, 26px);
+  }
+
+  .pos__opts {
+    gap: 8px;
+  }
+
+  .pos__opt {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    max-width: none;
+    padding: 8px 8px;
+    font-size: clamp(15px, 2.6vh, 20px);
+  }
+}
+
 /* Pantallas estrechas: apilar sin vw/vh internos */
 @media (max-width: 40rem) {
   .pos__card {
