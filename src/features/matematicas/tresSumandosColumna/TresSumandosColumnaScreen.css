@@ -359,4 +359,67 @@
     height: clamp(40px, 6.4vh, 54px);
     font-size: clamp(17px, 3vh, 24px);
   }
+
+  .tsc__body--with-numpad .tsc__grid {
+    grid-template-columns: 3rem 6.2rem 6.2rem;
+    row-gap: 0.3rem;
+  }
+
+  .tsc__body--with-numpad .tsc__digit,
+  .tsc__body--with-numpad .tsc__op {
+    font-size: clamp(2.1rem, 6.2vh, 3.2rem);
+  }
+
+  .tsc__body--with-numpad .tsc__box {
+    width: clamp(4rem, 11vh, 6rem);
+    height: clamp(4rem, 11vh, 6rem);
+    font-size: clamp(2rem, 5.6vh, 3rem);
+  }
+}
+
+/* Tablet y ordenador normal: operación en 2/3 y numpad en el tercio derecho.
+   PDI ≥1500 conserva la columna fija de 320px. */
+@media (min-width: 768px) and (max-width: 1499px) and (orientation: landscape) {
+  .tsc__body--with-numpad {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 8px 0;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .tsc__body--with-numpad .tsc__stage {
+    flex: 2 1 0;
+    min-width: 0;
+    min-height: 0;
+    justify-content: center;
+    box-shadow: none;
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .tsc__body--with-numpad .tsc__footer {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    border-left: 2px solid #e2e8f0;
+    padding: 12px 10px;
+    gap: 12px;
+    justify-content: safe center;
+    overflow-y: auto;
+  }
+
+  .tsc__body--with-numpad .tsc__footer .shared-numpad {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .tsc__body--with-numpad .tsc__footer .shared-numpad__key {
+    width: clamp(46px, 7vh, 68px);
+    height: clamp(40px, 6.2vh, 58px);
+    font-size: clamp(17px, 3vh, 26px);
+  }
 }
