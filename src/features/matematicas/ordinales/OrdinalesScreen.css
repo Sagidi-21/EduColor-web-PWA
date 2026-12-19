@@ -261,3 +261,47 @@
   font-weight: 600;
   color: #64748b;
 }
+
+/* Tablet horizontal: fila de objetos y columna del numpad más compactas. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .ord__object {
+    font-size: clamp(36px, 7vh, 52px);
+  }
+
+  .ord__row {
+    gap: 8px;
+  }
+
+  .ord__question,
+  .ord__stage--position .ord__question {
+    font-size: clamp(1.35rem, 4vh, 1.9rem);
+  }
+
+  .ops .ops__stage.ord__stage--tap {
+    padding: 12px 14px;
+    gap: 14px;
+  }
+
+  .ord__band {
+    padding: 8px 12px;
+  }
+
+  .ord__options {
+    gap: 12px;
+  }
+
+  .ord__option {
+    height: 56px;
+    font-size: 26px;
+  }
+
+  .ord__side .shared-numpad__key {
+    width: clamp(48px, 7.4vh, 64px);
+    height: clamp(40px, 6.4vh, 54px);
+    font-size: clamp(17px, 3vh, 24px);
+  }
+
+  .ord__direction-arrow {
+    font-size: 32px;
+  }
+}

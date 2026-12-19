@@ -376,6 +376,29 @@
   height: clamp(26px, 3.8vw, 36px);
 }
 
+/* Tablet horizontal: el teclado del tablero se achica para no tapar casillas. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .lm-board-numpad {
+    --lm-np-key-h: clamp(34px, 6.2vh, 46px);
+    --lm-np-gap: 5px;
+    width: clamp(148px, 20vw, 190px);
+  }
+
+  .lm-board-numpad .shared-numpad__key {
+    width: clamp(40px, 6.4vh, 52px);
+    font-size: clamp(16px, 2.6vh, 22px);
+  }
+
+  .lm-board-numpad .shared-numpad__del-icon {
+    width: clamp(18px, 3.2vh, 26px);
+    height: clamp(18px, 3.2vh, 26px);
+  }
+
+  .lm-node span {
+    font-size: clamp(0.65rem, 1.8vh, 0.95rem);
+  }
+}
+
 /* ── Pie (legacy / otros usos) ───────────────────────────────────────────── */
 .lm-foot {
   display: flex;

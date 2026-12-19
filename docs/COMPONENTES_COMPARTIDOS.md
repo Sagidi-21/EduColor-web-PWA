@@ -33,6 +33,7 @@ Las decisiones de **por qué** cada pieza es como es están en
 | Feedback de acierto («¡Correcto!»)       | `ActivityCelebration.tsx`                           | —                        |
 | Feedback sonoro                          | `shared/audioFeedback.ts`                           | —                        |
 | Layout base de pantalla                  | `operations/OperationsScreen.css`                   | —                        |
+| Aviso tablet en horizontal               | `shared/components/TabletLandscapeNotice.tsx`       | —                        |
 
 ---
 
@@ -192,6 +193,17 @@ literalmente la pantalla en blanco que nos pasó. Usa `NoExerciseNotice`.
 **Salvedad para código ya escrito:** hay 15 ficheros que sí lo hacen y están
 aceptados uno a uno en [Excepciones aceptadas](#excepciones-aceptadas), con su
 motivo. La regla es para lo nuevo: si añades un renderer, no copies esa guarda.
+
+## 9b. Aviso tablet en horizontal — `TabletLandscapeNotice`
+
+En tablet (`600–1279 px` de ancho) la app se usa **en horizontal**. Si se gira a
+vertical, `AppShell` monta este aviso encima de toda la pantalla.
+
+- `role="dialog"` y `aria-modal="true"`.
+- No hay aspa ni cierre: el botón usa `--color-primary` y el estilo de botón de la
+  app, pero **no** quita el aviso. El aviso desaparece solo al volver a horizontal.
+- No sustituye a `ActionButtons` (Reintentar / Siguiente).
+- No se usa `screen.orientation.lock`: en el navegador de la tablet no es fiable.
 
 ## 10. Layout base — `OperationsScreen.css`
 

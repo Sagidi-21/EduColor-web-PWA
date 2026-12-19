@@ -26,6 +26,7 @@ import {
   clearFamilySessionReplacedNotice,
   hasFamilySessionReplacedNotice,
 } from "../platform/supabase/familyAccess";
+import { TabletLandscapeNotice } from "../features/shared/components/TabletLandscapeNotice";
 import { AuthBusyPlaceholder } from "./AuthBusyPlaceholder";
 import { AuthenticatedSession } from "./AuthenticatedSession";
 import { BootAccessFlow } from "./BootAccessFlow";
@@ -35,6 +36,15 @@ import { BootAccessFlow } from "./BootAccessFlow";
  * La lógica de negocio no cambia; solo se separa de App.tsx (SRP).
  */
 export function AppShell() {
+  return (
+    <>
+      <AppShellContent />
+      <TabletLandscapeNotice />
+    </>
+  );
+}
+
+function AppShellContent() {
   const { activeAulaId, aulas, save } = useClassProfile();
   const {
     loading: authLoading,

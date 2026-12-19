@@ -217,6 +217,53 @@
   color: #dc2626 !important;
 }
 
+/* Tablet horizontal: imágenes y chips más compactos; el enunciado puede partir. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .lit__question {
+    margin-top: 10px;
+    font-size: clamp(1.25rem, 3.8vh, 1.8rem);
+    white-space: normal;
+  }
+
+  .lit__body {
+    gap: 0.8rem;
+  }
+
+  .lit__classify {
+    gap: 1rem;
+  }
+
+  .lit__stage--classify .lit__opts {
+    gap: 16px;
+  }
+
+  .lit__stage--classify .lit__img {
+    width: min(220px, 32vh);
+    height: min(220px, 32vh);
+  }
+
+  .lit__stage--compare .lit__img,
+  .lit__img {
+    width: min(180px, 28vh);
+    height: min(180px, 28vh);
+  }
+
+  .lit__stage--compare .lit__images {
+    gap: 1.5rem;
+  }
+
+  .lit__ref-img {
+    width: 88px;
+    height: 88px;
+  }
+
+  .lit__opt {
+    min-height: 52px;
+    font-size: 22px;
+    padding: 10px 14px;
+  }
+}
+
 @media (max-width: 720px) {
   .lit__body {
     grid-template-columns: 1fr;

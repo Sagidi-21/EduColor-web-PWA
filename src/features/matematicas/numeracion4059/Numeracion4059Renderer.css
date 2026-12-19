@@ -143,3 +143,34 @@
   padding: 0;
   gap: 10px;
 }
+
+/* Tablet horizontal: bloques de decenas y teclado caben sin cambiar el DOM. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .n4059__decena {
+    width: clamp(58px, 10vh, 78px);
+    height: clamp(58px, 10vh, 78px);
+    font-size: clamp(18px, 3.2vh, 24px);
+  }
+
+  .n4059__unit-dot {
+    width: clamp(22px, 4.2vh, 32px);
+    height: clamp(22px, 4.2vh, 32px);
+  }
+
+  .n4059__question {
+    font-size: clamp(1.3rem, 4vh, 1.9rem);
+  }
+
+  .n4059__option {
+    min-width: 72px;
+    min-height: 52px;
+    padding: 10px 16px;
+    font-size: 24px;
+  }
+
+  .ops__footer .shared-numpad__key {
+    width: clamp(50px, 7.8vh, 66px);
+    height: clamp(40px, 6.4vh, 54px);
+    font-size: clamp(17px, 3vh, 24px);
+  }
+}

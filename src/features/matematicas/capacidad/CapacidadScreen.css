@@ -308,3 +308,51 @@
   background: #fef2f2;
   color: #ef4444;
 }
+
+/* Tablet horizontal: misma rejilla, piezas más compactas. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .cap__vessels {
+    gap: 20px;
+  }
+
+  .cap__vessel {
+    width: 96px;
+  }
+
+  .cap__vessel-label,
+  .cap__question {
+    font-size: clamp(1.4rem, 4.2vh, 2.1rem);
+  }
+
+  .cap__question--span2,
+  .cap__main {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .cap__options {
+    gap: 16px;
+  }
+
+  .cap__option {
+    height: 56px;
+    font-size: 26px;
+  }
+
+  .cap__side {
+    padding: 12px 10px;
+    gap: 12px;
+  }
+
+  .cap__side .shared-numpad__key {
+    width: clamp(48px, 7.4vh, 64px);
+    height: clamp(40px, 6.4vh, 54px);
+    font-size: clamp(17px, 3vh, 24px);
+  }
+
+  .cap__answer-third .ops__answer-box {
+    min-width: clamp(72px, 12vh, 110px);
+    min-height: clamp(72px, 12vh, 110px);
+    font-size: clamp(36px, 7vh, 64px);
+  }
+}
