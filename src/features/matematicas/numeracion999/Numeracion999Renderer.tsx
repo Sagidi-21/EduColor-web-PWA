@@ -4,8 +4,9 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import "./Numeracion999Renderer.css";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -137,8 +138,6 @@ export function Numeracion999Screen({
       ></ActivityHeader>
 
       <div className={`n999__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="n999__cheer">¡Correcto! ⭐</div>}
-
         <p className="n999__question">{current.question}</p>
 
         <div className="n999__stimulus">
@@ -187,11 +186,18 @@ export function Numeracion999Screen({
             );
           })}
         </div>
-
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="n999__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

@@ -16,7 +16,6 @@ import type { EngineScreenProps } from "../engine-screens";
 import { MatchColumns, type MatchReport } from "../components/MatchColumns";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { playFeedback } from "../../shared/audioFeedback";
 import InputModeToggle from "../../shared/components/InputModeToggle";
@@ -24,6 +23,8 @@ import { Numpad } from "../../shared/components/Numpad";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { useInputMode } from "../../shared/hooks/useInputMode";
 import "./MultiplicacionScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 /**
  * "Multiplicamos" (2.º de Primaria).
@@ -170,13 +171,12 @@ function MatchMode(props: ModoProps & { sesion: MatchSession }) {
           }}
           onComplete={handleComplete}
         />
-
-        {showWrongActions && (
-          <div className="mul__match-actions">
-            <ActionButtons onRetry={handleWrongRetry} onNext={handleWrongNext} />
-          </div>
-        )}
       </main>
+      <WrongAnswerDialog
+        open={showWrongActions}
+        onRetry={handleWrongRetry}
+        onNext={handleWrongNext}
+      />
     </div>
   );
 }
@@ -432,14 +432,7 @@ function ChoiceMode(props: ModoProps & { pantallas: MultiplicacionExercise[][] }
         </div>
 
         <aside className="mul__write-panel">
-          {phase === "done" && (
-            <div className="mul__cheer" role="status">
-              ¡Correcto! ⭐
-            </div>
-          )}
-          {phase === "wrong" ? (
-            <ActionButtons onRetry={handleRetry} onNext={handleSkip} />
-          ) : phase === "idle" || phase === "done" ? (
+          {phase === "idle" || phase === "done" ? (
             mode === "numpad" ? (
               <Numpad
                 onDigit={writeDigit}
@@ -461,6 +454,12 @@ function ChoiceMode(props: ModoProps & { pantallas: MultiplicacionExercise[][] }
           ) : null}
         </aside>
       </div>
+      <WrongAnswerDialog open={phase === "wrong"} onRetry={handleRetry} onNext={handleSkip} />
+      {phase === "done" && (
+        <ActivityCelebration variant="popup" className="mul__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

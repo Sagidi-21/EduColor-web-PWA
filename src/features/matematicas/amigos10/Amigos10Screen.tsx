@@ -4,11 +4,12 @@ import type { Amigos10Exercise } from "../../../core/activities/amigos10";
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { playFeedback } from "../../shared/audioFeedback";
 import "../operations/OperationsScreen.css";
 import "./Amigos10Screen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -196,13 +197,7 @@ export function Amigos10Screen({
           </div>
         </div>
 
-        <div className="ami__between" aria-live="polite">
-          {session.answerState === "correct" && (
-            <div className="ami__cheer" role="status">
-              ¡Correcto! ⭐
-            </div>
-          )}
-        </div>
+        <div className="ami__between" aria-live="polite"></div>
 
         <div className="ami__options">
           {current.options.map((opt) => {
@@ -227,10 +222,17 @@ export function Amigos10Screen({
         </div>
       </div>
 
-      {session.answerState === "wrong" && (
-        <footer className="ops__footer">
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        </footer>
+      {session.answerState === "wrong" && <footer className="ops__footer" aria-hidden="true" />}
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ami__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
       )}
     </div>
   );

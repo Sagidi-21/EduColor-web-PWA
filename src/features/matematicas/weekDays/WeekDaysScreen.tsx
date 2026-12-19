@@ -5,8 +5,9 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import "./WeekDaysScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -170,7 +171,6 @@ export function WeekDaysScreen({
       />
 
       <div className={`wd__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="wd__celebration">¡Muy bien! ⭐</div>}
         <p className="wd__question">{current.question}</p>
         {showStrip && <WeekStrip highlight={dayMentioned} />}
       </div>
@@ -196,10 +196,18 @@ export function WeekDaysScreen({
             );
           })}
         </div>
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="wd__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

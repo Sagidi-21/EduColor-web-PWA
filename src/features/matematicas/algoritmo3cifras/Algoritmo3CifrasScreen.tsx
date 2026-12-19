@@ -5,13 +5,14 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import InputModeToggle from "../../shared/components/InputModeToggle";
 import { useInputMode } from "../../shared/hooks/useInputMode";
 import { Numpad } from "../../shared/components/Numpad";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import "./Algoritmo3CifrasScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -359,12 +360,6 @@ export function Algoritmo3CifrasScreen({
         </div>
 
         <aside className="a3c__panel" aria-live="polite">
-          {session.answerState === "correct" && (
-            <div className="a3c__cheer" role="status">
-              ¡Correcto! ⭐
-            </div>
-          )}
-
           {showInputPanel && mode === "canvas" && (
             <>
               <p className="a3c__panel-hint">{carryHint}</p>
@@ -391,12 +386,19 @@ export function Algoritmo3CifrasScreen({
               />
             </>
           )}
-
-          {session.answerState === "wrong" && (
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          )}
         </aside>
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="a3c__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

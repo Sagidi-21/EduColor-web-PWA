@@ -13,13 +13,14 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback, playPop } from "../../shared/audioFeedback";
 import { ActivityHeader } from "../components/ActivityHeader";
 import "../components/ActivityHeader.css";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { SummaryScreen } from "../components/SummaryScreen";
 import { useInputMode } from "../../shared/hooks/useInputMode";
 import InputModeToggle from "../../shared/components/InputModeToggle";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { Numpad } from "../../shared/components/Numpad";
 import "./CountingScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 interface SessionState {
   exercises: CountingExercise[];
@@ -277,16 +278,12 @@ export function CountingScreen({
     }
   }, [session, current.steps.length, total, isLevel2]);
 
-  // Avance automático tras respuesta correcta (solo pasos intermedios de FILL_TABLE y otros modos)
+  // Avance automático tras respuesta correcta, también el total compuesto (D-044).
   useEffect(() => {
     if (session.answerState !== "correct") return;
-    // COMPOSE_NUMBER en FILL_TABLE: el niño avanza manualmente con el botón "Siguiente"
-    const isTotal =
-      current?.interactionType === "FILL_TABLE" && currentStep?.answerType === "COMPOSE_NUMBER";
-    if (isTotal) return;
     const t = setTimeout(handleNext, 900);
     return () => clearTimeout(t);
-  }, [session.answerState, handleNext, current?.interactionType, currentStep?.answerType]);
+  }, [session.answerState, handleNext]);
 
   // Auto-respuesta del total en FILL_TABLE (paso COMPOSE_NUMBER)
   useEffect(() => {
@@ -483,10 +480,6 @@ export function CountingScreen({
         <div
           className={`counting__stage ${isCorrect && session.currentStepIndex === current.steps.length - 1 ? "counting__stage--correct" : ""}`}
         >
-          {isCorrect && session.currentStepIndex === current.steps.length - 1 && (
-            <div className="counting__celebration">¡Muy bien! ⭐</div>
-          )}
-
           {/* Background labels for mass-vs-blocks */}
           {arrangement === "mass-vs-blocks" && (
             <div className="counting__zone-labels">
@@ -1004,18 +997,6 @@ export function CountingScreen({
                 </div>
               </div>
             )}
-
-            {/* Botón "Siguiente" tras completar el total */}
-            {session.answerState === "correct" && currentStep?.answerType === "COMPOSE_NUMBER" && (
-              <button className="counting__ft-next-btn" onClick={handleNext}>
-                Siguiente →
-              </button>
-            )}
-
-            {/* Botones de error */}
-            {session.answerState === "wrong" && (
-              <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-            )}
           </footer>
         ) : (
           /* ── Otros modos: faldón original ───────────────────────────── */
@@ -1077,13 +1058,20 @@ export function CountingScreen({
                 );
               })}
             </div>
-
-            {session.answerState === "wrong" && (
-              <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-            )}
           </footer>
         )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {isCorrect && session.currentStepIndex === current.steps.length - 1 && (
+        <ActivityCelebration variant="popup" className="counting__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

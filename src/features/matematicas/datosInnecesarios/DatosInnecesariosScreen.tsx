@@ -4,11 +4,12 @@ import type { DatosInnecesariosExercise } from "../../../core/activities/datosIn
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { playFeedback } from "../../shared/audioFeedback";
 import "../operations/OperationsScreen.css";
 import "./DatosInnecesariosScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -175,10 +176,6 @@ export function DatosInnecesariosScreen({
       />
 
       <div className={`ops__stage ${stageClass}`}>
-        {session.answerState === "correct" && (
-          <div className="ops__celebration">¡Correcto! 📖⭐</div>
-        )}
-
         <p className="di__instruccion">Tacha la frase que no hace falta para responder</p>
         <p className="di__pregunta">{current.pregunta}</p>
 
@@ -196,11 +193,18 @@ export function DatosInnecesariosScreen({
         </div>
       </div>
 
-      <footer className="ops__footer">
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
-      </footer>
+      <footer className="ops__footer"></footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Correcto! 📖⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

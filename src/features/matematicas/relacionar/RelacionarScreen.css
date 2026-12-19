@@ -35,31 +35,37 @@
   min-width: 0;
 }
 
-/* Enunciado a la izquierda (absoluto); columnas centradas en horizontal */
+/* Enunciado siempre abajo; columnas centradas en horizontal */
 .rel__main--side {
   position: relative;
   align-items: center;
-  gap: 12px;
-  padding: 12px 20px 16px;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 12px 20px 12px;
 }
 
 .rel__main--side .rel__instruction {
-  position: absolute;
-  /* Distancia al borde izquierdo de la pantalla (ajusta este valor) */
-  left: 100px;
-  top: 50%;
-  transform: translateY(-50%);
-  /* Ancho del bloque de texto: más estrecho = más líneas; ~9–11rem ≈ 2 líneas */
-  width: 14rem;
-  text-align: left;
-  font-size: 16px;
+  order: 2;
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: auto;
+  max-width: 100%;
+  margin-top: auto;
+  text-align: center;
+  font-size: 18px;
   line-height: 1.35;
   z-index: 1;
   pointer-events: none;
+  flex-shrink: 0;
 }
 
 .rel__main--side .rel__board {
+  order: 1;
+  flex: 1 1 auto;
   width: 100%;
+  min-height: 0;
   align-items: center;
   max-height: 100%;
   overflow: auto;
@@ -85,7 +91,6 @@
 
 .rel__main--side .rel__columns {
   gap: 200px;
-  transform: translateX(120px);
 }
 
 .rel__main--side .rel__col {
@@ -260,22 +265,55 @@
   }
 }
 
-/* Tablet horizontal: el enunciado no pisa las tarjetas; columnas más juntas. */
-@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+/* Pantallas bajas: cinco filas y el enunciado de abajo caben juntos. */
+@media (max-height: 860px) {
   .rel__main--side {
-    padding: 8px 16px 12px;
-    gap: 8px;
+    padding: 6px 16px 6px;
+    gap: 4px;
   }
 
   .rel__main--side .rel__instruction {
-    left: 16px;
-    width: 10.5rem;
-    font-size: 14px;
+    font-size: 16px;
+  }
+
+  .rel__main--side .rel__col {
+    gap: 4px;
+  }
+
+  .rel__item--num {
+    width: 72px;
+    height: 72px;
+  }
+
+  .rel__number {
+    font-size: 40px;
+  }
+
+  .rel__item--imgs {
+    min-height: 72px;
+    padding: 8px 10px;
+  }
+
+  .rel__obj-img,
+  .rel__obj-empty {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Tablet horizontal: el enunciado sigue abajo; columnas más juntas. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .rel__main--side {
+    padding: 8px 16px 8px;
+    gap: 6px;
+  }
+
+  .rel__main--side .rel__instruction {
+    font-size: 15px;
   }
 
   .rel__main--side .rel__columns {
     gap: 88px;
-    transform: translateX(36px);
   }
 
   .rel__main--side .rel__col {

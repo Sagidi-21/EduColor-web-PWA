@@ -4,8 +4,9 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import "./VecinosScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -151,8 +152,6 @@ export function VecinosScreen({
       />
 
       <div className={`vec__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="vec__cheer">¡Correcto! ⭐</div>}
-
         <p className="vec__question">{label}</p>
 
         {/* Number track */}
@@ -197,11 +196,18 @@ export function VecinosScreen({
             );
           })}
         </div>
-
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="vec__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

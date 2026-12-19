@@ -8,13 +8,14 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { Numpad } from "../../shared/components/Numpad";
 import InputModeToggle from "../../shared/components/InputModeToggle";
 import { useInputMode } from "../../shared/hooks/useInputMode";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import "./Problemas2PasosScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 type FocusField = "mid" | "result";
@@ -365,12 +366,6 @@ export default function Problemas2PasosScreen({
         </div>
 
         <aside className="p2p__panel" aria-live="polite">
-          {session.answerState === "correct" && (
-            <div className="p2p__cheer" role="status">
-              ¡Correcto! ⭐
-            </div>
-          )}
-
           {showInputPanel && mode === "canvas" && (
             <>
               <p className="p2p__panel-hint">{HINT[session.focus]}</p>
@@ -418,12 +413,19 @@ export default function Problemas2PasosScreen({
               />
             </>
           )}
-
-          {session.answerState === "wrong" && (
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          )}
         </aside>
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="p2p__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

@@ -9,8 +9,9 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import "./Abaco3CifrasScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -283,8 +284,6 @@ export function Abaco3CifrasScreen({
       />
 
       <div className={`aba__stage aba__stage--${session.answerState}`}>
-        {session.answerState === "correct" && <div className="aba__cheer">¡Correcto! ⭐</div>}
-
         <p className={`aba__question${esFindAbaco ? " aba__question--find" : ""}`}>
           {esFindAbaco
             ? enunciadoConNumeroPrimary(current.question, current.number)
@@ -339,11 +338,18 @@ export function Abaco3CifrasScreen({
             })}
           </div>
         </div>
-
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="aba__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

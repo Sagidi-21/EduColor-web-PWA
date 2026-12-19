@@ -6,11 +6,12 @@ import { playFeedback } from "../../shared/audioFeedback";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { SummaryScreen } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { Numpad } from "../../shared/components/Numpad";
 import InputModeToggle from "../../shared/components/InputModeToggle";
 import { useInputMode } from "../../shared/hooks/useInputMode";
 import "./TresSumandosColumnaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 // ────────────────────────────────────────────────────────────────
 // Tipos internos
@@ -309,9 +310,6 @@ export function TresSumandosColumnaScreen({
         }
       >
         <div className={`tsc__stage ${stageClass}`}>
-          {session.answerState === "correct" && (
-            <div className="tsc__celebration">¡Muy bien! ⭐</div>
-          )}
           <TresSumandosGrid
             ex={current}
             answerState={session.answerState}
@@ -334,7 +332,7 @@ export function TresSumandosColumnaScreen({
           />
         </div>
 
-        {(mode === "numpad" || session.answerState === "wrong") && (
+        {mode === "numpad" && (
           <footer className="tsc__footer">
             {mode === "numpad" && (
               <Numpad
@@ -344,12 +342,20 @@ export function TresSumandosColumnaScreen({
                 disabled={session.answerState !== "idle"}
               />
             )}
-            {session.answerState === "wrong" && (
-              <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-            )}
           </footer>
         )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="tsc__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

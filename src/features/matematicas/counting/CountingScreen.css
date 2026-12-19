@@ -1,4 +1,5 @@
 .counting {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: calc(100vw / var(--zoom, 1));
@@ -852,8 +853,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 16px 32px;
-  height: 110px; /* altura fija: el stage nunca se encoge */
+  padding: 8px 20px;
+  min-height: 72px;
   flex-shrink: 0;
   overflow: visible; /* los badges pueden sobresalir si son muchos */
 }
@@ -865,7 +866,8 @@
 
 .counting__ft-question .counting__question {
   margin: 0;
-  font-size: 2.5rem;
+  font-size: clamp(1.15rem, 2.2vw, 2rem);
+  line-height: 1.15;
 }
 
 /* Badges de progreso */
@@ -1007,10 +1009,28 @@
   transform: translate(-50%, -50%);
   background: white;
   border-radius: 24px;
-  padding: 16px;
+  padding: 10px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
   z-index: 100;
   transition: left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: calc(46% - 12px);
+}
+
+.counting__ft-numpad-float .shared-numpad {
+  gap: 6px;
+  max-width: none;
+}
+
+.counting__ft-numpad-float .shared-numpad__row {
+  gap: 6px;
+}
+
+.counting__ft-numpad-float .shared-numpad__key {
+  width: clamp(42px, 7.2vh, 68px);
+  height: clamp(36px, 6vh, 56px);
+  font-size: clamp(16px, 2.6vh, 26px);
+  border-width: 2px;
+  border-radius: 12px;
 }
 
 /* Mitad derecha (decenas) → centro al 75% */
@@ -1061,4 +1081,40 @@
 
 .counting__ft-next-btn:active {
   transform: scale(0.97);
+}
+
+
+/* Tablet horizontal: pregunta y teclado caben sin tapar el faldón. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .counting__ft-footer {
+    gap: 10px;
+    padding: 6px 12px;
+    min-height: 56px;
+  }
+
+  .counting__ft-question .counting__question {
+    font-size: clamp(15px, 2.6vh, 20px);
+  }
+
+  .counting__ft-numcell {
+    min-width: 72px;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .counting__ft-numcell-val {
+    font-size: 1.15rem;
+  }
+
+  .counting__ft-numpad-float {
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .counting__ft-numpad-float .shared-numpad__key {
+    width: clamp(36px, 6.4vh, 48px);
+    height: clamp(32px, 5.4vh, 42px);
+    font-size: clamp(15px, 2.4vh, 20px);
+  }
+
 }

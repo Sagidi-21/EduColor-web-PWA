@@ -3,9 +3,10 @@ import { generateSession } from "../../../core/activities/rectaNumerica";
 import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import "./RectaNumericaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
 
 type Feedback = "none" | "ok" | "try";
 
@@ -197,8 +198,6 @@ export function RectaNumericaScreen({
       />
 
       <div className={`rct__stage ${feedback === "ok" ? "rct__stage--correct" : ""}`}>
-        {feedback === "ok" && <div className="rct__celebration">¡En su sitio! 🎯⭐</div>}
-
         <p className="rct__instruction">
           Arrastra el <strong className="rct__target">{current.target}</strong> a su lugar en la
           recta
@@ -276,9 +275,14 @@ export function RectaNumericaScreen({
             </text>
           </g>
         </svg>
-
-        {feedback === "try" && <ActionButtons onRetry={handleRetry} onNext={handleNext} />}
       </div>
+
+      <WrongAnswerDialog open={feedback === "try"} onRetry={handleRetry} onNext={handleNext} />
+      {feedback === "ok" && (
+        <ActivityCelebration variant="popup" className="rct__celebration">
+          ¡En su sitio! 🎯⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

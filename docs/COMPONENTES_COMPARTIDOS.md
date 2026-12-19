@@ -22,6 +22,7 @@ Las decisiones de **por qué** cada pieza es como es están en
 | ---------------------------------------- | --------------------------------------------------- | ------------------------ |
 | Cabecera de actividad                    | `ActivityHeader.tsx`                                | —                        |
 | Botones reintentar / siguiente           | `ActivityActionButtons.tsx`                         | [D-018](./DECISIONES.md) |
+| Popup de fallo (Reintentar / Siguiente)  | `WrongAnswerDialog.tsx`                             | [D-045](./DECISIONES.md) |
 | Numpad                                   | `shared/components/Numpad.tsx`                      | —                        |
 | Casillas de cifras                       | `DigitBoxes.tsx` + `useDigitBoxes.ts`               | [D-017](./DECISIONES.md) |
 | Casilla de escritura a mano              | `shared/DigitCell` (`LazyDigitCell`)                | —                        |
@@ -30,7 +31,7 @@ Las decisiones de **por qué** cada pieza es como es están en
 | Elección de nivel y dificultad           | `DifficultyReveal.tsx`                              | —                        |
 | Aspa de cerrar modal                     | `shared/components/ModalCloseButton.tsx`            | —                        |
 | Barrera de error y aviso de sesión vacía | `ActivityErrorBoundary.tsx`, `NoExerciseNotice.tsx` | —                        |
-| Feedback de acierto («¡Correcto!»)       | `ActivityCelebration.tsx`                           | —                        |
+| Feedback de acierto («¡Correcto!»)       | `ActivityCelebration.tsx`                           | [D-046](./DECISIONES.md) |
 | Feedback sonoro                          | `shared/audioFeedback.ts`                           | —                        |
 | Layout base de pantalla                  | `operations/OperationsScreen.css`                   | —                        |
 | Aviso tablet en horizontal               | `shared/components/TabletLandscapeNotice.tsx`       | —                        |
@@ -48,31 +49,30 @@ El `InputModeToggle` va **como hijo** del `ActivityHeader`, nunca suelto al lado
 
 ```tsx
 import { ActionButtons } from "../components/ActivityActionButtons";
-
-{
-  /* Solo cuando el ejercicio falla, y siempre en este orden */
-}
-{
-  session.answerState === "wrong" && <ActionButtons onRetry={handleRetry} onNext={handleNext} />;
-}
 ```
 
-- **Es el único par de botones de la app.** Antes había también `WrongFeedback`, que
-  pintaba una tarjeta roja con botones pequeños; se borró al unificar (D-018). Si
-  necesitas otro aspecto, se ajusta aquí para todas, no se crea otro componente.
-- Textos fijos: `🔄 Reintentar` y `Siguiente →`.
-- Se muestran **al fallar**, no al acertar. Al acertar se pasa al siguiente
-  ejercicio con el temporizador de avance que ya usa cada pantalla.
-- `OrderingScreen` es la excepción conocida: no los muestra, porque el fallo se agota
-  solo. Si otro ejercicio necesita ese comportamiento, se documenta aquí.
+- **Es el único par de botones de la app** (`🔄 Reintentar` / `Siguiente →`). No se
+  montan sueltos al fallar: van dentro de `WrongAnswerDialog` (§2a).
+- Textos y handlers los define cada pantalla (`onRetry`, `onNext`).
 
-### Tamaño según dónde caigan
+## 2a. Popup de fallo — `WrongAnswerDialog`
 
-`.activity-action` mide 160×52 px, pensado para la barra inferior y para el modo
-lienzo. En la **columna lateral del numpad** ese tamaño no cabe (ver §9) y hay que
-apilarlos, pero **ese ajuste ya está hecho en `OperationsScreen.css`**: si los botones
-caen dentro de `.ops__body--with-numpad .ops__footer`, se estrechan solos. No añadas
-una variante a mano.
+```tsx
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+
+<WrongAnswerDialog
+  open={session.answerState === "wrong"}
+  onRetry={handleRetry}
+  onNext={handleNext}
+/>;
+```
+
+- Overlay centrado sobre la **raíz de la actividad** (debe tener `position: relative`;
+  lista en `WrongAnswerDialog.css`).
+- Título opcional (por defecto «¡Inténtalo de nuevo!»). Los botones son siempre
+  `ActionButtons`.
+- **Excepciones sin popup:** Laberinto, OrderingScreen, `relacionar`,
+  `relacionarCantidades`, `balanzaEquilibra`.
 
 ## 2b. Feedback de acierto — `ActivityCelebration`
 
@@ -80,15 +80,19 @@ una variante a mano.
 import { ActivityCelebration } from "../components/ActivityCelebration";
 
 {
-  session.answerState === "correct" && <ActivityCelebration />;
+  session.answerState === "correct" && (
+    <ActivityCelebration variant="popup" className="ops__celebration">
+      ¡Muy bien! ⭐
+    </ActivityCelebration>
+  );
 }
 ```
 
-- Visual canónica del «¡Correcto! ⭐» de pizarra (verde, peso 800, animación pop).
-- Por defecto `variant="overlay"`: anclado arriba-centro del stage (`position: absolute`).
-- `variant="inline"`: en el flujo del layout (p. ej. entre bloques), sin absolute.
-- La **posición en pantalla** la decide el padre (dónde se monta el componente).
-- Las pantallas que aún usan la clase `.ops__celebration` comparten el mismo CSS.
+- Por defecto `variant="popup"`: tarjeta centrada, sin botones, `pointer-events: none`.
+- `variant="inline"`: en el flujo (p. ej. `relojPonerHora` en `.rph__celebration-slot`).
+- `variant="overlay"`: banner superior absolute (legado; evitar en pantallas nuevas).
+- Conserva la **clase histórica** de cada ejercicio (`.ops__celebration`, `.sim__cheer`,
+  `rel__celebrate`, etc.) en `className` para tests y estilos.
 
 ## 3. Numpad — `Numpad`
 

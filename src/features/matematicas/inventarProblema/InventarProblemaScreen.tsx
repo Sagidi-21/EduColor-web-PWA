@@ -8,11 +8,12 @@ import type { InventarProblemaExercise } from "../../../core/activities/inventar
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { playFeedback } from "../../shared/audioFeedback";
 import "../operations/OperationsScreen.css";
 import "./InventarProblemaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 /** Resalta MÁS BARATO / MÁS CARO (easy) o importes N€ (hard/expert) en primary. */
 function questionNodes(question: string, difficulty: string): ReactNode {
@@ -172,10 +173,6 @@ export function InventarProblemaScreen({
       />
 
       <div className={`ops__stage ${stageClass}`}>
-        {session.answerState === "correct" && (
-          <div className="ops__celebration">¡Correcto! 🛒⭐</div>
-        )}
-
         <div className="inv__items-container">
           {current.items.map((item, i) => (
             <div key={i} className="inv__item">
@@ -217,11 +214,18 @@ export function InventarProblemaScreen({
         </div>
       </div>
 
-      <footer className="ops__footer">
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
-      </footer>
+      <footer className="ops__footer"></footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Correcto! 🛒⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

@@ -7,9 +7,10 @@ import {
 import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import "./ComparisonScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
 
 const TOTAL_EXERCISES = 10;
 // Timing idéntico al original Electron: 900 ms tras el acierto
@@ -212,7 +213,12 @@ export function ComparisonScreen({
         </button>
       </div>
 
-      {evaluated && !correct && <ActionButtons onRetry={handleRetry} onNext={handleNext} />}
+      <WrongAnswerDialog open={evaluated && !correct} onRetry={handleRetry} onNext={handleNext} />
+      {evaluated && correct && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

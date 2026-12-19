@@ -6,12 +6,13 @@ import { playFeedback } from "../../shared/audioFeedback";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { SummaryScreen } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { Numpad } from "../../shared/components/Numpad";
 import InputModeToggle from "../../shared/components/InputModeToggle";
 import { useInputMode } from "../../shared/hooks/useInputMode";
 import "./SumaLlevandoScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -350,10 +351,6 @@ export function SumaLlevandoScreen({
         </div>
 
         <aside className="sumall__side-panel" aria-live="polite">
-          {session.answerState === "correct" && (
-            <div className="sumall__celebration">¡Correcto! ➕⭐</div>
-          )}
-
           {showInputPanel && mode === "canvas" && (
             <>
               <p className="sumall__side-hint">{BOX_HINT[session.step!]}</p>
@@ -382,12 +379,19 @@ export function SumaLlevandoScreen({
               />
             </>
           )}
-
-          {session.answerState === "wrong" && (
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          )}
         </aside>
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="sumall__celebration">
+          ¡Correcto! ➕⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

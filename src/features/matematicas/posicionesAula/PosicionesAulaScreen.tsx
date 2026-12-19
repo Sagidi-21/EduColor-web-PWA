@@ -11,9 +11,9 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { ActivityCelebration } from "../components/ActivityCelebration";
 import "./PosicionesAulaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -322,8 +322,6 @@ export default function PosicionesAulaScreen({
       />
 
       <div className={`pos__stage ${stageClass}`}>
-        {session.answerState === "correct" && <ActivityCelebration />}
-
         <div className="pos__card">
           <div className="pos__scene-area">
             <svg
@@ -364,14 +362,16 @@ export default function PosicionesAulaScreen({
             </div>
           </div>
         </div>
-
-        {session.answerState === "wrong" && (
-          <div className="pos__wrong-feedback">
-            <span>¡Inténtalo de nuevo!</span>
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          </div>
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration" />
+      )}
     </div>
   );
 }

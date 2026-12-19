@@ -9,8 +9,9 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import "./SimetriaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -329,8 +330,6 @@ export default function SimetriaScreen({
       />
 
       <div className={`sim__stage ${stageClass}${showShape ? "" : " sim__stage--text-only"}`}>
-        {session.answerState === "correct" && <div className="sim__cheer">¡Correcto! ⭐</div>}
-
         {showShape && (
           <div className="sim__shape-wrap">
             <ShapeSVG shape={current.shape} showAxis={showAxis} />
@@ -359,14 +358,18 @@ export default function SimetriaScreen({
             );
           })}
         </div>
-
-        {session.answerState === "wrong" && (
-          <div className="sim__wrong-feedback">
-            <span>¡Inténtalo de nuevo!</span>
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          </div>
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="sim__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

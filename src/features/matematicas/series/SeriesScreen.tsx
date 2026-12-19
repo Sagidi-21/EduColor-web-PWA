@@ -4,9 +4,10 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import "./SeriesScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -135,8 +136,6 @@ export function SeriesScreen({
       />
 
       <div className={`ser__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="ser__cheer">¡Correcto! ⭐</div>}
-
         <p className="ser__question">
           ¿Qué número falta?{" "}
           {difficulty !== "hard" && difficulty !== "expert" && (
@@ -174,11 +173,18 @@ export function SeriesScreen({
             );
           })}
         </div>
-
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ser__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

@@ -7,10 +7,11 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import "../operations/OperationsScreen.css";
 import "./RelojScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -348,10 +349,6 @@ export function RelojScreen({
           current.type === "digital_read" ? " reloj__stage--digital-read" : ""
         }`}
       >
-        {session.answerState === "correct" && (
-          <div className="reloj__celebration">¡Correcto! ⏰⭐</div>
-        )}
-
         <p className="reloj__question">
           {difficulty === "easy" ? current.question : resaltarNumeros(current.question)}
         </p>
@@ -396,11 +393,18 @@ export function RelojScreen({
             );
           })}
         </div>
-
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="reloj__celebration">
+          ¡Correcto! ⏰⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

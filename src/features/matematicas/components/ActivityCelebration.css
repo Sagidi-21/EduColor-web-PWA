@@ -25,6 +25,42 @@
   animation: activity-celebration-inline-in 0.5s ease-out both;
 }
 
+/* Popup centrado sobre el área de la actividad (padre con position: relative). */
+.activity-celebration-popup {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  pointer-events: none;
+}
+
+/* Specificity alta: las clases históricas de cada ejercicio
+   (.reloj .reloj__celebration, .counting__celebration, .sim__cheer, …)
+   siguen en la tarjeta por tests y no deben reposicionar el popup. */
+.activity-celebration-popup.activity-celebration-popup > .activity-celebration.activity-celebration--popup-card {
+  position: static;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  margin: 0;
+  grid-column: auto;
+  grid-row: auto;
+  white-space: normal;
+  text-align: center;
+  max-width: min(420px, 100%);
+  padding: 20px 24px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(22, 163, 74, 0.22);
+  animation: activity-celebration-popup-in 0.5s ease-out both;
+  z-index: auto;
+}
+
 @keyframes activity-celebration-in {
   from {
     transform: translateX(-50%) scale(0.6);
@@ -37,6 +73,22 @@
 
   to {
     transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes activity-celebration-popup-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(1.08);
+  }
+
+  to {
+    transform: scale(1);
     opacity: 1;
   }
 }
@@ -76,7 +128,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .activity-celebration,
-  .ops__celebration {
+  .ops__celebration,
+  .activity-celebration--popup-card,
+  .activity-celebration-popup.activity-celebration-popup > .activity-celebration.activity-celebration--popup-card {
     animation: none;
   }
 }

@@ -9,9 +9,10 @@ import type {
 import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { SummaryScreen } from "../components/SummaryScreen";
 import "./LeftRightScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 type BoxContent = { "box-left": number | null; "box-right": number | null };
@@ -338,8 +339,6 @@ export function LeftRightScreen({
       />
 
       <div className={`lr__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="lr__celebration">¡Muy bien! ⭐</div>}
-
         {charEx ? (
           <>
             <div className="lr__char-row">
@@ -465,10 +464,18 @@ export function LeftRightScreen({
             })}
           </div>
         )}
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="lr__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

@@ -6,8 +6,9 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import "./ShapesScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -272,7 +273,6 @@ export function ShapesScreen({
       <div
         className={`shp__stage ${session.answerState === "correct" ? "shp__stage--correct" : ""}`}
       >
-        {session.answerState === "correct" && <div className="shp__celebration">¡Muy bien! ⭐</div>}
         <div className="shp__shape-wrap">
           {current.imageUrl ? (
             <img
@@ -310,10 +310,18 @@ export function ShapesScreen({
             </button>
           ))}
         </div>
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="shp__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

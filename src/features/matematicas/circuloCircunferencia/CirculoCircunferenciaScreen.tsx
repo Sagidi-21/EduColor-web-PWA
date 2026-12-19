@@ -8,9 +8,10 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import "./CirculoCircunferenciaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -172,8 +173,6 @@ export function CirculoCircunferenciaScreen({
       />
 
       <div className={`cc__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="cc__cheer">¡Correcto! ⭐</div>}
-
         <div className="cc__card">
           <div className="cc__shape-area">
             {current.type === "classify-shape" ? (
@@ -217,11 +216,18 @@ export function CirculoCircunferenciaScreen({
             </p>
           )}
         </div>
-
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="cc__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

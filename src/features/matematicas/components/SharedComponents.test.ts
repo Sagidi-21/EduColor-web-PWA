@@ -34,6 +34,7 @@ const COMPARTIDOS = {
   ActivityErrorBoundary: "src/features/matematicas/components/ActivityErrorBoundary.tsx",
   NoExerciseNotice: "src/features/matematicas/components/NoExerciseNotice.tsx",
   ActivityCelebration: "src/features/matematicas/components/ActivityCelebration.tsx",
+  WrongAnswerDialog: "src/features/matematicas/components/WrongAnswerDialog.tsx",
 };
 
 /**

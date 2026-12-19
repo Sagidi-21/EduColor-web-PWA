@@ -9,6 +9,7 @@ import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import "./OrderingScreen.css";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 export function OrderingScreen({
   activity,
@@ -131,8 +132,12 @@ export function OrderingScreen({
           <span className="ord__label-end">{ascending ? "mínimo" : "máximo"}</span>
           <span className="ord__label-end">{ascending ? "máximo" : "mínimo"}</span>
         </div>
-        {isComplete && <div className="ord__celebrate">¡Muy bien! 🎉</div>}
       </main>
+      {isComplete && (
+        <ActivityCelebration variant="popup" className="ord__celebrate">
+          ¡Muy bien! 🎉
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

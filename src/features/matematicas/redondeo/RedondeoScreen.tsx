@@ -5,8 +5,9 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import "./RedondeoScreen.css";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { SummaryScreen } from "../components/SummaryScreen";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -135,8 +136,6 @@ export function RedondeoScreen({
       />
 
       <div className={`redondeo__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="redondeo__cheer">¡Correcto! ⭐</div>}
-
         <p className="redondeo__question">{current.question}</p>
 
         <div className="redondeo__mid">
@@ -166,12 +165,6 @@ export function RedondeoScreen({
           )}
         </div>
 
-        {session.answerState === "wrong" && (
-          <div className="redondeo__actions">
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          </div>
-        )}
-
         <div className="redondeo__opts">
           {current.options.map((opt) => {
             let cls = "redondeo__opt";
@@ -192,6 +185,17 @@ export function RedondeoScreen({
           })}
         </div>
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="redondeo__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

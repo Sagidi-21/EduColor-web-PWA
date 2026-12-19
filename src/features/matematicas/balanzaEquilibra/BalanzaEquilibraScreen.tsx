@@ -8,6 +8,7 @@ import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import "../balanza/BalanzaScreen.css";
 import "./BalanzaEquilibraScreen.css";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct";
 
@@ -258,8 +259,6 @@ function BalanzaEquilibraScreen({
       />
 
       <div className={`blz__stage be__stage ${stageClass}`}>
-        {answerState === "correct" && <div className="blz__celebration">¡Equilibrada! ⚖️⭐</div>}
-
         <p className="be__instruction">
           Arrastra pesas al platillo derecho hasta <strong>equilibrar</strong> la balanza
         </p>
@@ -409,6 +408,11 @@ function BalanzaEquilibraScreen({
           </div>
         </div>
       </div>
+      {answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="blz__celebration">
+          ¡Equilibrada! ⚖️⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

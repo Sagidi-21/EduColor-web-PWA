@@ -5,10 +5,11 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import { SummaryScreen } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { Numpad } from "../../shared/components/Numpad";
 import "../operations/OperationsScreen.css";
 import "./RepartoIgualScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -172,10 +173,6 @@ export function RepartoIgualScreen({
 
       <div className="ops__body ops__body--with-numpad">
         <div className={`ops__stage ${stageClass}`}>
-          {session.answerState === "correct" && (
-            <div className="ops__celebration">¡Muy bien! ⭐</div>
-          )}
-
           <div className="reparto__container">
             <p className="reparto__text">
               {"Tenemos "}
@@ -224,11 +221,19 @@ export function RepartoIgualScreen({
             onConfirm={handleConfirm}
             disabled={session.answerState !== "idle"}
           />
-          {session.answerState === "wrong" && (
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          )}
         </footer>
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

@@ -27,10 +27,11 @@ import { Numpad } from "../../shared/components/Numpad";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 
 import "../operations/OperationsScreen.css";
 import "./ParImparScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 /** `write` es el único tipo con escritura, y todos los números son de dos cifras. */
 const WRITE_MAX_DIGITS = 2;
@@ -204,8 +205,6 @@ export function ParImparScreen({
       </ActivityHeader>
 
       <div className={`ops__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="ops__celebration">¡Muy bien! ⭐</div>}
-
         <p className={`pi__question${difficulty !== "easy" ? " pi__question--lg" : ""}`}>
           {questionWithParityWords(current.question)}
         </p>
@@ -278,9 +277,6 @@ export function ParImparScreen({
                 disabled={session.answerState !== "idle"}
               />
             )}
-            {session.answerState === "wrong" && (
-              <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-            )}
           </>
         ) : (
           <div className="pi__options">
@@ -302,12 +298,20 @@ export function ParImparScreen({
                 </button>
               );
             })}
-            {session.answerState === "wrong" && (
-              <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-            )}
           </div>
         )}
       </footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

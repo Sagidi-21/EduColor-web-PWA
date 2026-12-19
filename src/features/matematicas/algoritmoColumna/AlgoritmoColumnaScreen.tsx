@@ -8,11 +8,12 @@ import { playFeedback } from "../../shared/audioFeedback";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { SummaryScreen } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { Numpad } from "../../shared/components/Numpad";
 import InputModeToggle from "../../shared/components/InputModeToggle";
 import { useInputMode } from "../../shared/hooks/useInputMode";
 import "./AlgoritmoColumnaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 // ────────────────────────────────────────────────────────────────
 // Tipos internos
@@ -326,9 +327,6 @@ export function AlgoritmoColumnaScreen({
         }
       >
         <div className={`algcol__stage ${stageClass}`}>
-          {session.answerState === "correct" && (
-            <div className="algcol__celebration">¡Muy bien! ⭐</div>
-          )}
           <VerticalGrid
             ex={current}
             op={op}
@@ -352,7 +350,7 @@ export function AlgoritmoColumnaScreen({
           />
         </div>
 
-        {(mode === "numpad" || session.answerState === "wrong") && (
+        {mode === "numpad" && (
           <footer className="algcol__footer">
             {mode === "numpad" && (
               <Numpad
@@ -362,12 +360,20 @@ export function AlgoritmoColumnaScreen({
                 disabled={session.answerState !== "idle"}
               />
             )}
-            {session.answerState === "wrong" && (
-              <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-            )}
           </footer>
         )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="algcol__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

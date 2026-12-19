@@ -5,10 +5,11 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import "../operations/OperationsScreen.css";
 import "./PoligonosScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -252,11 +253,8 @@ export function PoligonosScreen({
                 </button>
               ))}
             </div>
-            {session.answerState === "correct" && (
-              <>
-                {current.hint && <p className="pol__hint">{current.hint}</p>}
-                <div className="ops__celebration activity-celebration--inline">¡Correcto! 📐⭐</div>
-              </>
+            {session.answerState === "correct" && current.hint && (
+              <p className="pol__hint">{current.hint}</p>
             )}
           </>
         ) : (
@@ -295,17 +293,23 @@ export function PoligonosScreen({
                 </button>
               ))}
             </div>
-
-            {session.answerState === "correct" && (
-              <div className="ops__celebration activity-celebration--inline">¡Correcto! 📐⭐</div>
-            )}
           </>
         )}
-
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration
+          variant="popup"
+          className="ops__celebration activity-celebration--inline"
+        >
+          ¡Correcto! 📐⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

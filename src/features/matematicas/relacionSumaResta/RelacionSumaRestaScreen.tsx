@@ -10,11 +10,12 @@ import { playFeedback } from "../../shared/audioFeedback";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { SummaryScreen } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { Numpad } from "../../shared/components/Numpad";
 import InputModeToggle from "../../shared/components/InputModeToggle";
 import { useInputMode } from "../../shared/hooks/useInputMode";
 import "./RelacionSumaRestaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 // ────────────────────────────────────────────────────────────────
 // Tipos
@@ -556,12 +557,6 @@ export function RelacionSumaRestaScreen({
       <div
         className={`relsr__overview${allOk ? " relsr__overview--correct" : ""}${someWrong ? " relsr__overview--wrong" : ""}`}
       >
-        {allOk && (
-          <div className="relsr__celebration" aria-live="polite">
-            ¡Muy bien! ⭐
-          </div>
-        )}
-
         <p className="relsr__intro">
           Total {current.total}: partes {current.partA} y {current.partB}{" "}
           <span className="relsr__hint">(selecciónalas de una en una)</span>
@@ -585,13 +580,14 @@ export function RelacionSumaRestaScreen({
             );
           })}
         </div>
-
-        {someWrong && (
-          <div className="relsr__actions">
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          </div>
-        )}
       </div>
+
+      <WrongAnswerDialog open={!!someWrong} onRetry={handleRetry} onNext={handleNext} />
+      {allOk && (
+        <ActivityCelebration variant="popup" className="relsr__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

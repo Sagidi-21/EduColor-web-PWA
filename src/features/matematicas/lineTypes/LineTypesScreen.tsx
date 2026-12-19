@@ -5,8 +5,9 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import "./LineTypesScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -147,8 +148,6 @@ export function LineTypesScreen({
       />
 
       <div className={`lt__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="lt__celebration">¡Muy bien! 🎉</div>}
-
         <p className="lt__question">¿Qué tipo de línea es?</p>
         <LineSvg svg={current.line.svg} />
       </div>
@@ -174,10 +173,18 @@ export function LineTypesScreen({
             );
           })}
         </div>
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="lt__celebration">
+          ¡Muy bien! 🎉
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

@@ -9,11 +9,12 @@ import { Numpad } from "../../shared/components/Numpad";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { MatchColumns, type MatchReport } from "../components/MatchColumns";
 
 import "../operations/OperationsScreen.css";
 import "./TablaNumericaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type MatchPair = { id: number; symbol: string };
 
@@ -259,10 +260,6 @@ export function TablaNumericaScreen({
       <div
         className={`tbl__stage ${stageClass}${isMissing || isSymbolMatch ? " tbl__stage--split" : ""}`}
       >
-        {(session.answerState === "correct" || session.colorDone) && (
-          <div className="tbl__celebration">¡Muy bien! ⭐</div>
-        )}
-
         {isMissing ? (
           <>
             <p className="tbl__question">{current.question}</p>
@@ -323,10 +320,6 @@ export function TablaNumericaScreen({
                   {session.answerState === "correct" ? current.answer : session.input || "?"}
                 </div>
               )}
-
-              {session.answerState === "wrong" && (
-                <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-              )}
             </aside>
           </>
         ) : isSymbolMatch ? (
@@ -366,6 +359,17 @@ export function TablaNumericaScreen({
           </div>
         )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {(session.answerState === "correct" || session.colorDone) && (
+        <ActivityCelebration variant="popup" className="tbl__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

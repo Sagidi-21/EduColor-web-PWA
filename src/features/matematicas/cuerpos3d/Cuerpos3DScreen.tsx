@@ -4,8 +4,9 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import "./Cuerpos3DScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -328,8 +329,6 @@ export default function Cuerpos3DScreen({
       />
 
       <div className={`c3d__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="c3d__cheer">¡Correcto! ⭐</div>}
-
         <div className="c3d__shape-wrap">
           <ShapeSVG shape={current.shape} size={240} />
         </div>
@@ -355,14 +354,18 @@ export default function Cuerpos3DScreen({
             );
           })}
         </div>
-
-        {session.answerState === "wrong" && (
-          <div className="c3d__wrong-feedback">
-            <span>¡Inténtalo de nuevo!</span>
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          </div>
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="c3d__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

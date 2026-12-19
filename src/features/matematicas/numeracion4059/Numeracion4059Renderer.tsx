@@ -6,7 +6,6 @@ import { useInputMode } from "../../shared/hooks/useInputMode";
 import InputModeToggle from "../../shared/components/InputModeToggle";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { Numpad } from "../../shared/components/Numpad";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { DigitBoxes } from "../components/DigitBoxes";
@@ -14,6 +13,8 @@ import { useDigitBoxes } from "../components/useDigitBoxes";
 
 import "../operations/OperationsScreen.css";
 import "./Numeracion4059Renderer.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -214,20 +215,13 @@ export function Numeracion4059Screen({
 
       <div className={bodyClass}>
         <div className={`ops__stage ${stageClass}`}>
-          {session.answerState === "correct" && (
-            <div className="ops__celebration">¡Correcto! ⭐</div>
-          )}
-
           <TensBlock number={current.number} />
           <div className="n4059__question">{current.question}</div>
 
           {!isMultiChoice && !showCanvasPanel && <div className="ops__formula">{digitBoxes}</div>}
         </div>
 
-        {(isMultiChoice ||
-          mode === "numpad" ||
-          showCanvasPanel ||
-          session.answerState === "wrong") && (
+        {(isMultiChoice || mode === "numpad" || showCanvasPanel) && (
           <footer className="ops__footer">
             {isMultiChoice ? (
               <div className="n4059__options">
@@ -248,9 +242,6 @@ export function Numeracion4059Screen({
                     </button>
                   );
                 })}
-                {session.answerState === "wrong" && (
-                  <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-                )}
               </div>
             ) : (
               <>
@@ -263,14 +254,22 @@ export function Numeracion4059Screen({
                   />
                 )}
                 {showCanvasPanel && <div className="ops__formula">{digitBoxes}</div>}
-                {session.answerState === "wrong" && (
-                  <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-                )}
               </>
             )}
           </footer>
         )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

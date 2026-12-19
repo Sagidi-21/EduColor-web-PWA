@@ -5,10 +5,11 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import { ActivityHeader } from "../components/ActivityHeader";
 import "../components/ActivityHeader.css";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { SummaryScreen } from "../components/SummaryScreen";
 import "../components/SummaryScreen.css";
 import "./IgualdadScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -192,7 +193,6 @@ export function IgualdadScreen({
       />
 
       <div className={`igl__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="igl__celebration">¡Muy bien! 🎉</div>}
         {current.type === "resultado" && current.imageUrl && (
           <div className="igl__img-row">
             {Array.from({ length: current.a }, (_, i) => (
@@ -232,10 +232,18 @@ export function IgualdadScreen({
             );
           })}
         </div>
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
       </footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="igl__celebration">
+          ¡Muy bien! 🎉
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

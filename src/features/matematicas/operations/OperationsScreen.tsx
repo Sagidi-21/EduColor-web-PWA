@@ -15,11 +15,12 @@ import { playFeedback } from "../../shared/audioFeedback";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { SummaryScreen } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { Numpad } from "../../shared/components/Numpad";
 import InputModeToggle from "../../shared/components/InputModeToggle";
 import { useInputMode } from "../../shared/hooks/useInputMode";
 import "./OperationsScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -380,15 +381,15 @@ export function OperationsScreen({
 
       <div className={mode === "numpad" ? "ops__body ops__body--with-numpad" : "ops__body"}>
         <div className={`ops__stage ${stageClass}`}>
-          {session.answerState === "correct" && (
-            <div className="ops__celebration">¡Muy bien! ⭐</div>
-          )}
-
           <div className="ops__exercise">
             {showImg && current.imageUrl && (
               <div className="ops__emoji-support">
-                <ImageRow count={current.a} imageUrl={current.imageUrl} />
-                {op === "suma" && <ImageRow count={current.b} imageUrl={current.imageUrl} />}
+                {op === "suma" && (
+                  <>
+                    <ImageRow count={current.a} imageUrl={current.imageUrl} />
+                    <ImageRow count={current.b} imageUrl={current.imageUrl} />
+                  </>
+                )}
                 {op === "resta" && (
                   <div className="ops__emoji-row ops__emoji-row--resta">
                     {Array.from({ length: current.a }, (_, i) => (
@@ -475,7 +476,7 @@ export function OperationsScreen({
           </div>
         </div>
 
-        {(mode === "numpad" || session.answerState === "wrong") && (
+        {mode === "numpad" && (
           <footer className="ops__footer">
             {mode === "numpad" && (
               <Numpad
@@ -485,12 +486,20 @@ export function OperationsScreen({
                 disabled={session.answerState !== "idle"}
               />
             )}
-            {session.answerState === "wrong" && (
-              <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-            )}
           </footer>
         )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

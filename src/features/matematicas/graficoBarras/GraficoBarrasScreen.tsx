@@ -8,11 +8,12 @@ import type { GraficoBarrasExercise } from "../../../core/activities/graficoBarr
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { playFeedback } from "../../shared/audioFeedback";
 import "../operations/OperationsScreen.css";
 import "./GraficoBarrasScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -254,10 +255,6 @@ export function GraficoBarrasScreen({
       />
 
       <div className={`ops__stage ${stageClass}`}>
-        {session.answerState === "correct" && (
-          <div className="ops__celebration">¡Correcto! 📊⭐</div>
-        )}
-
         <p className="gb__enunciado">{current.question}</p>
 
         <Grafico exercise={current} />
@@ -286,11 +283,18 @@ export function GraficoBarrasScreen({
         </div>
       </div>
 
-      <footer className="ops__footer">
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
-      </footer>
+      <footer className="ops__footer"></footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Correcto! 📊⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

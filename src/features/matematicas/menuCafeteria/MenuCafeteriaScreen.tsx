@@ -9,10 +9,11 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import "../operations/OperationsScreen.css";
 import "./MenuCafeteriaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -192,10 +193,6 @@ export default function MenuCafeteriaScreen({
       />
 
       <div className={`ops__stage ${stageClass}`}>
-        {session.answerState === "correct" && (
-          <div className="ops__celebration">¡Correcto! 🍽️⭐</div>
-        )}
-
         <p ref={questionRef} className="mc__question">
           {current.question}
         </p>
@@ -228,11 +225,18 @@ export default function MenuCafeteriaScreen({
         </div>
       </div>
 
-      <footer className="ops__footer">
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
-      </footer>
+      <footer className="ops__footer"></footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Correcto! 🍽️⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

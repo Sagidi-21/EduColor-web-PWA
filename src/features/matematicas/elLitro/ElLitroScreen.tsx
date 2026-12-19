@@ -5,12 +5,13 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { litroImageUrl, REFERENCE_ITEM } from "./litroImages";
 
 import "../operations/OperationsScreen.css";
 import "./ElLitroScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -229,9 +230,6 @@ export function ElLitroScreen({
                   <span>Referencia: 1 L</span>
                 </div>
               </div>
-              {session.answerState === "correct" && (
-                <div className="ops__celebration activity-celebration--inline">¡Correcto! 🧴⭐</div>
-              )}
             </div>
 
             <div className="lit__opts">
@@ -270,19 +268,33 @@ export function ElLitroScreen({
                 />
               ))}
             </div>
-
-            {session.answerState === "correct" && (
-              <div className="ops__celebration activity-celebration--inline">¡Correcto! 🧴⭐</div>
-            )}
           </>
         )}
       </div>
 
-      <footer className="ops__footer">
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
-      </footer>
+      <footer className="ops__footer"></footer>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration
+          variant="popup"
+          className="ops__celebration activity-celebration--inline"
+        >
+          ¡Correcto! 🧴⭐
+        </ActivityCelebration>
+      )}
+      {session.answerState === "correct" && (
+        <ActivityCelebration
+          variant="popup"
+          className="ops__celebration activity-celebration--inline"
+        >
+          ¡Correcto! 🧴⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

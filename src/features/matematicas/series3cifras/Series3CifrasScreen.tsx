@@ -7,9 +7,10 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import "./Series3CifrasScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -138,8 +139,6 @@ export function Series3CifrasScreen({
       />
 
       <div className={`ser3c__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="ser3c__cheer">¡Correcto! ⭐</div>}
-
         <p className="ser3c__question">
           ¿Qué número falta?{" "}
           {difficulty !== "hard" && difficulty !== "expert" && (
@@ -159,12 +158,6 @@ export function Series3CifrasScreen({
             ))}
           </div>
         </div>
-
-        {session.answerState === "wrong" && (
-          <div className="ser3c__actions">
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          </div>
-        )}
 
         <div className="ser3c__options">
           {current.options.map((opt) => {
@@ -186,6 +179,17 @@ export function Series3CifrasScreen({
           })}
         </div>
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ser3c__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

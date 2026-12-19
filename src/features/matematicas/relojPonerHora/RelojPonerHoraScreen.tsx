@@ -6,10 +6,11 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import "../reloj/RelojScreen.css";
 import "./RelojPonerHoraScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -262,9 +263,9 @@ export function RelojPonerHoraScreen({
             <div className="rph__side-head">
               <div className="rph__celebration-slot">
                 {session.answerState === "correct" && (
-                  <div className="rph__celebration" role="status">
+                  <ActivityCelebration variant="inline" className="rph__celebration">
                     ¡Correcto! ⏰⭐
-                  </div>
+                  </ActivityCelebration>
                 )}
               </div>
               <p className="rph__side-label">Pon las agujas en</p>
@@ -283,10 +284,6 @@ export function RelojPonerHoraScreen({
             {/* Reintentar y Siguiente van aquí y no al pie del stage como en el resto
                 de actividades: en el panel lateral no caben en horizontal. Siguen
                 siendo el `ActionButtons` compartido, solo se apilan. */}
-            {session.answerState === "wrong" && (
-              <ActionButtons className="rph__actions" onRetry={handleRetry} onNext={handleNext} />
-            )}
-
             {/* Leyenda de las agujas con su propio `label`, al pie del panel lateral:
                 explica qué aguja es cuál sin ocupar una franja sobre el reloj, que es
                 lo que antes empujaba el layout y obligaba a hacer scroll vertical. */}
@@ -359,6 +356,12 @@ export function RelojPonerHoraScreen({
           </div>
         </div>
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
     </div>
   );
 }

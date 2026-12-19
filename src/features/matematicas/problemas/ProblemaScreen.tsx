@@ -5,7 +5,6 @@ import type { EngineScreenProps } from "../engine-screens";
 import { playFeedback } from "../../shared/audioFeedback";
 import { ActivityHeader } from "../components/ActivityHeader";
 import "../components/ActivityHeader.css";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { SummaryScreen } from "../components/SummaryScreen";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { Numpad } from "../../shared/components/Numpad";
@@ -17,6 +16,8 @@ import deportesImg from "../../../assets/problemas/temas/deportes.png";
 import animalesImg from "../../../assets/problemas/temas/animales.png";
 import claseImg from "../../../assets/problemas/temas/clase.png";
 import naturalezaImg from "../../../assets/problemas/temas/naturaleza.png";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -315,8 +316,6 @@ export function ProblemaScreen({
         <div
           className={`prob__stage ${stageOk ? "prob__stage--correct" : stageBad ? "prob__stage--wrong" : ""}`}
         >
-          {stageOk && <div className="prob__celebration">¡Muy bien! ⭐</div>}
-
           <div className="prob__split">
             <div className="prob__split-enunciado">
               <div className="prob__card">
@@ -396,8 +395,6 @@ export function ProblemaScreen({
               </div>
             </div>
           </div>
-
-          {stageBad && <ActionButtons onRetry={handleRetry} onNext={handleNext} />}
         </div>
 
         {mode === "numpad" && (
@@ -411,6 +408,17 @@ export function ProblemaScreen({
           </footer>
         )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {stageOk && (
+        <ActivityCelebration variant="popup" className="prob__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

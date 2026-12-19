@@ -8,8 +8,9 @@ import { playFeedback } from "../../shared/audioFeedback";
 import type { EngineScreenProps } from "../engine-screens";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import "./ProbabilidadScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -159,8 +160,6 @@ export default function ProbabilidadScreen({
       />
 
       <div className={`prb__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="prb__cheer">¡Correcto! ⭐</div>}
-
         <div className="prb__event-card">
           <p className="prb__context">{current.context}</p>
           <p className="prb__question">{current.question}</p>
@@ -201,14 +200,18 @@ export default function ProbabilidadScreen({
             );
           })}
         </div>
-
-        {session.answerState === "wrong" && (
-          <div className="prb__wrong-feedback">
-            <span>¡Inténtalo de nuevo!</span>
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          </div>
-        )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="prb__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

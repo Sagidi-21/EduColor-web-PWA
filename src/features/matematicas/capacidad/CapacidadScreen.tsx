@@ -9,10 +9,11 @@ import { Numpad } from "../../shared/components/Numpad";
 import { LazyDigitCell } from "../../shared/DigitCell";
 import { ActivityHeader } from "../components/ActivityHeader";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
-import { ActionButtons } from "../components/ActivityActionButtons";
 
 import "../operations/OperationsScreen.css";
 import "./CapacidadScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -288,8 +289,6 @@ export function CapacidadScreen({
       </ActivityHeader>
 
       <div className={`ops__stage ${stageClass} ${layoutClass}`}>
-        {session.answerState === "correct" && <div className="ops__celebration">¡Muy bien! ⭐</div>}
-
         {isNumpadLayout ? (
           <>
             <p className="cap__question cap__question--span2">{current.question}</p>
@@ -318,9 +317,6 @@ export function CapacidadScreen({
                 onConfirm={confirm}
                 disabled={session.answerState !== "idle"}
               />
-              {session.answerState === "wrong" && (
-                <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-              )}
             </aside>
           </>
         ) : (
@@ -379,13 +375,21 @@ export function CapacidadScreen({
                   </div>
                 </div>
               )}
-              {session.answerState === "wrong" && (
-                <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-              )}
             </aside>
           </>
         )}
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Muy bien! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

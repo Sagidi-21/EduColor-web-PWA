@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { playFeedback } from "../../shared/audioFeedback";
+import { ActivityCelebration } from "./ActivityCelebration";
+import "./ActivityCelebration.css";
 
 /**
  * Emparejamiento por columnas: se toca una tarjeta de la izquierda, luego una de
@@ -312,7 +314,7 @@ export function MatchColumns<T extends MatchItem>({
   const rightUsados = connections;
 
   return (
-    <>
+    <div className={`${prefix}__match-root`}>
       <div
         className={`${prefix}__columns${layout === "rows" ? ` ${prefix}__columns--rows` : ""}`}
         ref={containerRef}
@@ -394,7 +396,11 @@ export function MatchColumns<T extends MatchItem>({
         </div>
       </div>
 
-      {celebrating && <div className={`${prefix}__celebrate`}>{celebrateText}</div>}
-    </>
+      {celebrating && (
+        <ActivityCelebration variant="popup" className={`${prefix}__celebrate`}>
+          {celebrateText}
+        </ActivityCelebration>
+      )}
+    </div>
   );
 }

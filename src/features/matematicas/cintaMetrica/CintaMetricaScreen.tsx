@@ -4,10 +4,11 @@ import type { CintaExercise } from "../../../core/activities/cintaMetrica";
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { playFeedback } from "../../shared/audioFeedback";
 import "./CintaMetricaScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 const AUTOAVANCE_MS = 900;
@@ -139,8 +140,6 @@ export function CintaMetricaScreen({
       />
 
       <div className={`cmt__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="cmt__cheer">¡Correcto! ⭐</div>}
-
         <p className="cmt__question">{current.question}</p>
 
         <div className="cmt__mid">
@@ -148,12 +147,6 @@ export function CintaMetricaScreen({
             <span className="cmt__emoji">{current.item.emoji}</span>
           </div>
         </div>
-
-        {session.answerState === "wrong" && (
-          <div className="cmt__actions">
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          </div>
-        )}
 
         <div className="cmt__opts">
           {current.options.map((opt) => {
@@ -183,6 +176,17 @@ export function CintaMetricaScreen({
           })}
         </div>
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="cmt__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

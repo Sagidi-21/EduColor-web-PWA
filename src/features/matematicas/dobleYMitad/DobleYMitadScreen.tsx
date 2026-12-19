@@ -4,10 +4,11 @@ import type { DobleYMitadExercise } from "../../../core/activities/dobleYMitad";
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { playFeedback } from "../../shared/audioFeedback";
 import "./DobleYMitadScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 type AnswerState = "idle" | "correct" | "wrong";
 
@@ -162,8 +163,6 @@ export function DobleYMitadScreen({
       />
 
       <div className={`dob__stage ${stageClass}`}>
-        {session.answerState === "correct" && <div className="dob__cheer">¡Correcto! ⭐</div>}
-
         <p className="dob__question">{current.question}</p>
 
         <div className="dob__mid">
@@ -183,12 +182,6 @@ export function DobleYMitadScreen({
             </div>
           </div>
         </div>
-
-        {session.answerState === "wrong" && (
-          <div className="dob__actions">
-            <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-          </div>
-        )}
 
         <div className="dob__options">
           {current.options.map((opt) => {
@@ -213,6 +206,17 @@ export function DobleYMitadScreen({
           })}
         </div>
       </div>
+
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && (
+        <ActivityCelebration variant="popup" className="dob__cheer">
+          ¡Correcto! ⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }

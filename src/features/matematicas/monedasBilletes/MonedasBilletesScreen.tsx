@@ -17,13 +17,14 @@ import type {
 import type { EngineScreenProps } from "../engine-screens";
 import { SummaryScreen, type SessionResult } from "../components/SummaryScreen";
 import { ActivityHeader } from "../components/ActivityHeader";
-import { ActionButtons } from "../components/ActivityActionButtons";
 import { NoExerciseNotice } from "../components/NoExerciseNotice";
 import { playFeedback } from "../../shared/audioFeedback";
 import { moneyImageUrl } from "./moneyImages";
 import mostradorCenitalUrl from "../../../assets/dinero/mostrador-cenital.webp";
 import "../operations/OperationsScreen.css";
 import "./MonedasBilletesScreen.css";
+import { WrongAnswerDialog } from "../components/WrongAnswerDialog";
+import { ActivityCelebration } from "../components/ActivityCelebration";
 
 /** Zoom del `body` (la app lo pone a 1.5 por defecto). */
 function bodyZoom(): number {
@@ -331,10 +332,6 @@ export function MonedasBilletesScreen({
       />
 
       <div className={`ops__stage ${stageClass}`}>
-        {session.answerState === "correct" && current.type !== "shopping" && (
-          <div className="ops__celebration">¡Correcto! 💰⭐</div>
-        )}
-
         {current.type === "shopping" ? (
           <MostradorExpert
             exercise={current}
@@ -358,11 +355,16 @@ export function MonedasBilletesScreen({
         )}
       </div>
 
-      <footer className="ops__footer">
-        {session.answerState === "wrong" && (
-          <ActionButtons onRetry={handleRetry} onNext={handleNext} />
-        )}
-      </footer>
+      <WrongAnswerDialog
+        open={session.answerState === "wrong"}
+        onRetry={handleRetry}
+        onNext={handleNext}
+      />
+      {session.answerState === "correct" && current.type !== "shopping" && (
+        <ActivityCelebration variant="popup" className="ops__celebration">
+          ¡Correcto! 💰⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }
@@ -497,9 +499,6 @@ function MostradorExpert({
   return (
     <div className="mon__mostrador">
       <div className="mon__mostrador-franja">
-        {celebrando && (
-          <div className="ops__celebration activity-celebration--inline">¡Correcto! 💰⭐</div>
-        )}
         <p className="mon__enunciado mon__enunciado--expert">{ENUNCIADO_EXPERT}</p>
       </div>
 
@@ -603,6 +602,15 @@ function MostradorExpert({
           </div>
         </div>
       </div>
+
+      {celebrando && (
+        <ActivityCelebration
+          variant="popup"
+          className="ops__celebration activity-celebration--inline"
+        >
+          ¡Correcto! 💰⭐
+        </ActivityCelebration>
+      )}
     </div>
   );
 }
