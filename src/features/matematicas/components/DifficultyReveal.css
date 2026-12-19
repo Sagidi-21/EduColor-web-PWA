@@ -2,13 +2,17 @@
 
 .diff-reveal__backdrop {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: calc(100vw / var(--zoom, 1));
+  height: calc(100vh / var(--zoom, 1));
   background: rgba(15, 23, 42, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 100;
   padding: 24px;
+  box-sizing: border-box;
   backdrop-filter: blur(8px);
 }
 
@@ -18,9 +22,9 @@
   padding: 24px 28px;
   width: 100%;
   max-width: 840px;
-  min-height: 610px;
+  min-height: min(610px, calc((100vh / var(--zoom, 1)) - 32px));
   height: auto;
-  max-height: 90vh;
+  max-height: calc((100vh / var(--zoom, 1)) - 32px);
   overflow: hidden;
   box-shadow: 0 28px 72px rgba(15, 23, 42, 0.35);
   position: relative;
@@ -242,6 +246,7 @@
 
 /* Botón de Empezar */
 .diff-reveal__start-btn {
+  flex-shrink: 0;
   width: 100%;
   padding: 16px 24px;
   background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
@@ -267,6 +272,66 @@
 
 .diff-reveal__start-btn:active {
   transform: translateY(0);
+}
+
+/* Tablet horizontal: el diálogo cabe con el zoom de aula y el botón de empezar queda visible. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .diff-reveal__backdrop {
+    padding: 10px;
+  }
+
+  .diff-reveal__container {
+    min-height: 0;
+    max-height: calc((100vh / var(--zoom, 1)) - 20px);
+    padding: 12px 16px;
+    gap: 8px;
+    border-radius: 20px;
+  }
+
+  .diff-reveal__header {
+    padding-bottom: 8px;
+  }
+
+  .diff-reveal__scroll-body {
+    gap: 8px;
+    padding: 8px 10px 8px 10px;
+  }
+
+  .diff-reveal__stage {
+    min-height: 0;
+  }
+
+  .diff-reveal__mascot-img {
+    width: 88px;
+    max-height: 88px;
+  }
+
+  .diff-reveal__grid {
+    gap: 10px;
+    margin-top: 0;
+    padding: 4px;
+  }
+
+  .diff-reveal__card {
+    min-height: 72px;
+    padding: 8px 10px;
+    gap: 4px;
+    border-radius: 14px;
+  }
+
+  .diff-reveal__stars {
+    font-size: 18px;
+  }
+
+  .diff-reveal__card-title {
+    font-size: 13px;
+  }
+
+  .diff-reveal__start-btn {
+    padding: 10px 16px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
 }
 
 /* Media Queries */
