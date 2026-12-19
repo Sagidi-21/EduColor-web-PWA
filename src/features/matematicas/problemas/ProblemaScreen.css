@@ -380,38 +380,182 @@
   }
 }
 
-/* Tablet horizontal: el numpad baja para no dejar el enunciado en una tira. */
+/* Tablet horizontal: temas y ejercicio caben en la pantalla. */
 @media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .prob__theme-screen {
+    container-type: size;
+    min-height: 0;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 16px 10px;
+    overflow: hidden;
+  }
+
+  .prob__theme-title {
+    font-size: clamp(1rem, 3.2vh, 1.25rem);
+  }
+
+  .prob__theme-grid {
+    gap: 10px;
+    max-width: min(520px, 100%);
+    min-height: 0;
+  }
+
+  .prob__theme-card {
+    gap: 4px;
+    padding: 8px 10px;
+    border-radius: 16px;
+    min-height: 0;
+  }
+
+  .prob__theme-image {
+    width: min(96px, 22cqh, 18vw);
+    height: min(96px, 22cqh, 18vw);
+  }
+
+  .prob__theme-label {
+    font-size: 14px;
+  }
+
   .prob__story,
   .prob__question {
-    font-size: clamp(1.15rem, 3.4vh, 1.6rem);
+    font-size: clamp(1.15rem, 3.3vh, 1.55rem);
+    line-height: 1.3;
   }
 
   .prob__emoji {
-    font-size: 36px;
+    font-size: clamp(28px, 5vh, 40px);
   }
 
   .prob__card {
-    padding: 12px 16px;
+    width: 100%;
+    padding: 10px 14px;
     gap: 12px;
+    border-radius: 16px;
   }
 
+  .prob__stage {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .prob__split {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .prob__split-enunciado,
+  .prob__split-op {
+    padding: 4px;
+  }
+
+  .prob__op-vertical {
+    grid-template-columns: clamp(32px, 5vh, 48px) repeat(var(--ncols, 1), clamp(52px, 9vh, 84px));
+    column-gap: 6px;
+  }
+
+  .prob__vcell,
+  .prob__vcell--sym,
+  .prob__answer-box {
+    height: clamp(40px, 8vh, 68px);
+  }
+
+  .prob__vcell {
+    width: clamp(52px, 9vh, 84px);
+    font-size: clamp(26px, 5.2vh, 44px);
+  }
+
+  .prob__vcell--sym {
+    width: clamp(32px, 5vh, 48px);
+    font-size: clamp(24px, 4.6vh, 38px);
+  }
+
+  .prob__answer-box {
+    width: clamp(52px, 9vh, 84px);
+    font-size: clamp(26px, 5.2vh, 44px);
+    border-radius: 12px;
+  }
+
+  .prob__op-vertical .dab,
+  .prob__op-vertical .dab__canvas {
+    width: clamp(52px, 9vh, 84px);
+    height: clamp(40px, 8vh, 68px);
+  }
+
+  .prob__op-divider {
+    height: 4px;
+    margin: 4px 0 6px;
+  }
+
+  /* Enunciado arriba; debajo, operación en 2/3 y numpad en el tercio derecho. */
   .prob__body--numpad {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .prob__body--numpad .prob__stage,
+  .prob__body--numpad .prob__split {
+    display: contents;
+  }
+
+  .prob__body--numpad .prob__split-enunciado {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 8px 12px 4px;
+  }
+
+  .prob__body--numpad .prob__split-op {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    padding: 4px 8px 8px;
+  }
+
+  .prob__body--numpad:has(.prob__stage--correct) {
+    background: linear-gradient(160deg, #d1fae5 0%, #ecfdf5 100%);
+  }
+
+  .prob__body--numpad:has(.prob__stage--wrong) {
+    background: linear-gradient(160deg, #fee2e2 0%, #fef2f2 100%);
   }
 
   .prob__body--numpad .prob__footer {
-    flex: 0 0 auto;
-    width: 100%;
+    grid-column: 2;
+    grid-row: 2;
+    flex: none;
+    width: auto;
     height: auto;
-    border-left: 0;
-    border-top: 2px solid #e2e8f0;
-    padding: 8px 12px;
+    min-width: 0;
+    min-height: 0;
+    border-top: 0;
+    border-left: 2px solid #e2e8f0;
+    padding: 8px 8px;
+    overflow: hidden;
+  }
+
+  .prob__body--numpad .prob__footer .shared-numpad {
+    width: 100%;
+    max-width: 240px;
   }
 
   .prob__body--numpad .prob__footer .shared-numpad__key {
-    width: clamp(50px, 7.8vh, 66px);
-    height: clamp(40px, 6.4vh, 54px);
+    width: clamp(42px, 6.4vh, 58px);
+    height: clamp(36px, 5.6vh, 50px);
+    font-size: clamp(16px, 2.8vh, 22px);
+  }
+
+  .prob__body--canvas .prob__split {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .prob__body--canvas .prob__split-op {
+    flex: 1;
   }
 }
 
