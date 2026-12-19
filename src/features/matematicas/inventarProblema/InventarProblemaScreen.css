@@ -172,13 +172,26 @@
 /* Tablet horizontal: tarjetas, enunciado y opciones caben sin recortarse. */
 @media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
   .inv .ops__stage {
-    justify-content: flex-start;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    justify-content: center;
+    justify-items: center;
+    align-items: stretch;
     gap: 10px;
     padding: 8px 12px 6px;
   }
 
   .inv__items-container {
+    align-self: end;
     gap: 10px;
+  }
+
+  .inv__question {
+    align-self: center;
+  }
+
+  .inv__options {
+    align-self: start;
   }
 
   .inv__item,
