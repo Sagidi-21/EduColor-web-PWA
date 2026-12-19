@@ -83,3 +83,32 @@
     transition: none;
   }
 }
+
+/* Tablet horizontal: el enunciado cabe entero y la balanza sigue visible. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .be__instruction {
+    font-size: clamp(18px, 3.2vh, 24px);
+    white-space: normal;
+    line-height: 1.2;
+    padding: 0 16px;
+    max-width: 100%;
+  }
+
+  .be__stage {
+    gap: 4px;
+    padding: 8px 10px;
+  }
+
+  .be .blz__svg {
+    width: min(56vh, 70vw);
+  }
+
+  .be__token {
+    width: 72px;
+    height: 88px;
+  }
+
+  .be__tray {
+    gap: 8px;
+  }
+}

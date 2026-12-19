@@ -92,3 +92,52 @@
 .pi__option:disabled {
   cursor: default;
 }
+
+/* Tablet horizontal: enunciado, objetos y teclado caben bajo la cabecera. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .pi .ops__stage {
+    justify-content: flex-start;
+    padding: 8px 12px 6px;
+    gap: 8px;
+  }
+
+  .pi__question,
+  .pi__question--lg {
+    font-size: clamp(18px, 3.3vh, 24px);
+    margin: 0;
+    max-width: 100%;
+  }
+
+  .pi__objects {
+    gap: 6px;
+    padding: 2px 0;
+    max-width: 100%;
+  }
+
+  .pi__object {
+    font-size: clamp(28px, 5.2vh, 38px);
+  }
+
+  .pi .ops__footer {
+    padding: 6px 12px 8px;
+    gap: 8px;
+  }
+
+  .pi__options {
+    gap: 14px;
+    padding: 4px 0;
+  }
+
+  .pi__option {
+    min-width: 84px;
+    min-height: 48px;
+    padding: 8px 14px;
+    font-size: 22px;
+  }
+
+  .pi .ops__footer .shared-numpad__key {
+    width: clamp(46px, 6.6vh, 58px);
+    height: clamp(38px, 5.6vh, 50px);
+    font-size: clamp(16px, 2.6vh, 22px);
+  }
+}

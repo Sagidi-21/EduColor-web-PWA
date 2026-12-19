@@ -435,3 +435,95 @@
   flex: 1 1 100%;
   min-width: 0;
 }
+
+/* Tablet horizontal: tabla, emparejar, contador y teclado caben sin recortes. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .tbl__question {
+    font-size: clamp(18px, 3.2vh, 24px);
+  }
+
+  .tbl__stage--split > .tbl__question {
+    padding: 8px 12px 4px;
+  }
+
+  .tbl__main {
+    padding: 6px 10px 8px;
+    gap: 8px;
+  }
+
+  .tbl__grid-container {
+    max-width: min(100%, 320px);
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  .tbl__side {
+    padding: 8px 8px;
+    gap: 8px;
+    justify-content: safe center;
+  }
+
+  .tbl__side .ops__answer-box {
+    min-width: 68px;
+    min-height: 56px;
+    font-size: 36px;
+    border-width: 3px;
+    border-radius: 14px;
+  }
+
+  .tbl__side .shared-numpad {
+    max-width: 200px;
+  }
+
+  .tbl__side .shared-numpad__key {
+    width: clamp(40px, 6.2vh, 52px);
+    height: clamp(34px, 5.4vh, 46px);
+    font-size: clamp(15px, 2.5vh, 20px);
+  }
+
+  .tbl__columns {
+    gap: 14px;
+  }
+
+  .tbl__col {
+    gap: 8px;
+  }
+
+  .tbl__item--sym,
+  .tbl__item--num {
+    width: 46px;
+    height: 46px;
+  }
+
+  .tbl__match-sym {
+    font-size: 24px;
+  }
+
+  .tbl__match-num {
+    font-size: 18px;
+  }
+
+  .tbl__color-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) auto;
+    column-gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .tbl__question--color {
+    max-width: 160px;
+    font-size: 16px;
+    padding: 0 4px;
+  }
+
+  .tbl__color-layout .tbl__grid-container {
+    width: min(300px, 100%);
+    max-width: 300px;
+  }
+
+  .tbl__color-count {
+    min-width: 64px;
+    padding: 8px 10px;
+    font-size: 1rem;
+    border-radius: 12px;
+  }
+}

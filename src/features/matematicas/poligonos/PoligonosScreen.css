@@ -183,3 +183,54 @@
     transform: none;
   }
 }
+
+/* Tablet horizontal: figura, enunciado y rejilla experta caben en pantalla. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .pol .ops__stage {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 12px 4px;
+  }
+
+  .pol__shape-box {
+    width: min(28vh, 36vw);
+    height: min(28vh, 36vw);
+    border-radius: 16px;
+  }
+
+  .pol__question {
+    font-size: clamp(18px, 3.2vh, 24px);
+  }
+
+  .pol .ops__footer {
+    padding: 6px 12px 8px;
+    gap: 8px;
+  }
+
+  .pol__options {
+    gap: 10px;
+  }
+
+  .pol__option {
+    min-width: 112px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 18px;
+  }
+
+  .pol__grid {
+    width: min(58vh, 72vw);
+    gap: 8px;
+  }
+
+  .pol__card {
+    min-height: 0;
+    height: min(16vh, 108px);
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .pol__card .pol__svg {
+    width: min(84px, 100%);
+  }
+}
