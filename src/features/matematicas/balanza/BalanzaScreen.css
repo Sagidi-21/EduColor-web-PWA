@@ -310,3 +310,63 @@
     animation: none;
   }
 }
+
+/* Tablet horizontal: la balanza y las tres respuestas caben juntas. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .blz__stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .blz__svg {
+    width: min(100%, 62vh);
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .blz__footer {
+    flex: 0 0 auto;
+    padding: 4px 12px 8px;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .blz__question {
+    font-size: clamp(0.95rem, 2.7vh, 1.2rem);
+    line-height: 1.25;
+    max-width: 62rem;
+  }
+
+  .blz__hint {
+    font-size: clamp(0.8rem, 2.1vh, 0.95rem);
+  }
+
+  .blz__options {
+    gap: 8px;
+    width: 100%;
+  }
+
+  .blz__option {
+    min-width: 0;
+    min-height: 42px;
+    padding: 6px 14px;
+    font-size: clamp(0.88rem, 2.4vh, 1.05rem);
+    border-radius: 12px;
+    border-width: 2px;
+  }
+
+  .blz__dock {
+    min-width: 72px;
+    max-width: 110px;
+  }
+
+  .blz__ref-token {
+    padding: 6px 8px;
+  }
+
+  .blz__ref-token-emoji {
+    font-size: 32px;
+  }
+}
