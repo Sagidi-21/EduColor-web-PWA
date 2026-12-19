@@ -94,6 +94,27 @@
   height: calc(var(--tres-cell) * 0.85);
 }
 
+/* Tablet horizontal: tres filas de apoyos de 160px no caben con el numpad. PDI no cambia. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .tres .ops__stage {
+    padding: 8px 12px;
+  }
+
+  .tres .ops__exercise {
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    padding-left: 0.25rem;
+  }
+
+  .tres__triple-imgs {
+    gap: 2px;
+  }
+
+  .tres__triple-imgs .ops__emoji-img {
+    width: clamp(52px, 8.4vh, 72px);
+    height: clamp(52px, 8.4vh, 72px);
+  }
+}
+
 /* Fallback si el navegador no soporta cqh */
 @supports not (height: 1cqh) {
   .tres .ops__vertical {
