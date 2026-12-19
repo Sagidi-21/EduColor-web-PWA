@@ -56,37 +56,56 @@
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-primary, #2563eb) 50%, transparent));
 }
 
-/* ── Hard/expert: pantalla completa — enunciado | tabla fija | contador ── */
+/* ── Hard/expert: enunciado arriba; tabla grande y contador debajo ── */
 .tbl__color-layout {
   display: grid;
-  grid-template-columns: 1fr 440px 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 24px;
+  justify-items: center;
+  column-gap: 20px;
+  row-gap: 8px;
   width: 100%;
   height: 100%;
   min-height: 0;
   align-self: stretch;
-  padding: 12px 24px;
+  padding: 8px 20px 12px;
   box-sizing: border-box;
 }
 
 .tbl__question--color {
+  grid-column: 1 / -1;
+  grid-row: 1;
   justify-self: center;
   text-align: center;
-  max-width: 320px;
+  max-width: none;
   line-height: 1.25;
   white-space: normal;
   padding: 0 8px;
 }
 
 .tbl__color-layout .tbl__grid-container {
-  width: 440px;
-  max-width: 440px;
-  flex-shrink: 0;
+  grid-column: 1;
+  grid-row: 2;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 1;
   justify-self: center;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.tbl__color-layout .tbl__grid {
+  width: 100%;
 }
 
 .tbl__color-count {
+  grid-column: 2;
+  grid-row: 2;
   justify-self: center;
   display: inline-flex;
   align-items: center;
@@ -302,6 +321,12 @@
   padding: 16px 12px;
 }
 
+.tbl__side--match .tbl__match-root {
+  align-items: center;
+  justify-content: safe center;
+  overflow-y: auto;
+}
+
 /* MatchColumns (prefijo tbl__) */
 .tbl__columns {
   position: relative;
@@ -504,20 +529,24 @@
   }
 
   .tbl__color-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
     column-gap: 10px;
-    padding: 8px 10px;
+    row-gap: 6px;
+    padding: 6px 10px 8px;
   }
 
   .tbl__question--color {
-    max-width: 160px;
-    font-size: 16px;
+    max-width: none;
+    font-size: clamp(16px, 3vh, 22px);
     padding: 0 4px;
   }
 
   .tbl__color-layout .tbl__grid-container {
-    width: min(300px, 100%);
-    max-width: 300px;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
   }
 
   .tbl__color-count {
