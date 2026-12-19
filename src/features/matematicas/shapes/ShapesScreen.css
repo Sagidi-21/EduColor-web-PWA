@@ -17,6 +17,7 @@
   padding: 16px;
   transition: background 0.3s;
   min-height: 0;
+  overflow: hidden;
 }
 .shp__stage--correct {
   background: #f0fdf4;
@@ -37,8 +38,11 @@
 
 /* -- Figura SVG -- */
 .shp__shape-wrap {
-  width: min(52vh, 52vw);
-  height: min(52vh, 52vw);
+  width: min(52vh, 52vw, 100%);
+  height: min(52vh, 52vw, 100%);
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -184,5 +188,33 @@
   }
   80% {
     transform: translateX(5px);
+  }
+}
+
+/* Tablet horizontal: la figura cabe sobre el enunciado y las opciones. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .shp__stage {
+    padding: 8px;
+  }
+
+  .shp__footer {
+    padding: 6px 10px 8px;
+    gap: 6px;
+  }
+
+  .shp__question {
+    font-size: clamp(16px, 3vh, 22px);
+  }
+
+  .shp__options {
+    gap: 8px;
+  }
+
+  .shp__option {
+    min-width: 84px;
+    min-height: 42px;
+    padding: 6px 10px;
+    font-size: clamp(14px, 2.3vh, 18px);
+    border-radius: 12px;
   }
 }
