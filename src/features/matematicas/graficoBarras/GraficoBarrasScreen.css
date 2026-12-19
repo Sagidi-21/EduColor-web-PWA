@@ -275,3 +275,40 @@
     font-size: 0.7rem;
   }
 }
+
+/* Tablet horizontal: el enunciado, el gráfico y las opciones caben en pantalla. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .gb .ops__stage {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 12px 4px;
+  }
+
+  .gb__enunciado {
+    margin: 0;
+    font-size: clamp(16px, 3vh, 22px);
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .gb__grafico {
+    --gb-alto: 118px;
+    padding: 1.2rem 0.6rem 0.3rem;
+  }
+
+  .gb .ops__footer {
+    padding: 6px 12px 8px;
+  }
+
+  .gb__opciones {
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .gb__opcion {
+    min-width: 72px;
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 22px;
+  }
+}

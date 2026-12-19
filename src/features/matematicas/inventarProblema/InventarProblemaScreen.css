@@ -168,3 +168,61 @@
     max-width: 36rem;
   }
 }
+
+/* Tablet horizontal: tarjetas, enunciado y opciones caben sin recortarse. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .inv .ops__stage {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 8px 12px 6px;
+  }
+
+  .inv__items-container {
+    gap: 10px;
+  }
+
+  .inv__item,
+  .inv__budget {
+    padding: 8px 12px;
+    gap: 2px;
+    border-radius: 12px;
+  }
+
+  .inv__item-emoji {
+    font-size: 2.1rem;
+  }
+
+  .inv__item-name,
+  .inv__budget-label {
+    font-size: 0.9rem;
+  }
+
+  .inv__item-price,
+  .inv__budget-value {
+    font-size: 1.25rem;
+  }
+
+  .inv__budget-emoji {
+    font-size: 1.4rem;
+  }
+
+  .inv__question {
+    margin: 0;
+    font-size: clamp(16px, 3vh, 22px);
+    white-space: normal;
+    max-width: 100%;
+    padding: 0 8px;
+  }
+
+  .inv__options {
+    gap: 10px;
+  }
+
+  .inv__opt {
+    min-width: 88px;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 18px;
+    border-radius: 12px;
+  }
+}

@@ -194,3 +194,37 @@
   background: #fff1f2 !important;
   color: #dc2626 !important;
 }
+
+/* Tablet horizontal: esfera, enunciado y las cuatro horas caben bajo la cabecera. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .reloj:not(.rph) > .reloj__stage {
+    justify-content: flex-start;
+    padding: 8px 16px 6px;
+    gap: 10px;
+  }
+
+  .reloj:not(.rph) .reloj__question {
+    font-size: clamp(18px, 3.2vh, 24px);
+  }
+
+  .reloj:not(.rph) .reloj__analog {
+    width: 148px;
+    height: 148px;
+  }
+
+  .reloj:not(.rph) .reloj__digital-display {
+    font-size: clamp(32px, 6vh, 44px);
+    padding: 8px 18px;
+  }
+
+  .reloj:not(.rph) .reloj__options {
+    gap: 10px 12px;
+    max-width: 560px;
+  }
+
+  .reloj:not(.rph) .reloj__option {
+    min-height: 48px;
+    padding: 6px 12px;
+    font-size: 22px;
+  }
+}
