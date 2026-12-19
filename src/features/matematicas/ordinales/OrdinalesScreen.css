@@ -262,14 +262,105 @@
   color: #64748b;
 }
 
-/* Tablet horizontal: fila de objetos y columna del numpad más compactas. */
+/* Tablet horizontal: las imágenes se ajustan al contenedor; el numpad queda compacto. */
 @media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
-  .ord__object {
-    font-size: clamp(36px, 7vh, 52px);
+  .ord__band--images {
+    container-type: size;
+    --ord-cols: 5;
+    --ord-rows: 1;
   }
 
-  .ord__row {
-    gap: 8px;
+  .ord__main--tap {
+    container-type: inline-size;
+    --ord-cols: 5;
+    --ord-rows: 1;
+  }
+
+  .ord__band--images:has(.ord__item:nth-child(7)):not(:has(.ord__item:nth-child(8))),
+  .ord__main--tap:has(.ord__item:nth-child(7)):not(:has(.ord__item:nth-child(8))) {
+    --ord-cols: 7;
+    --ord-rows: 1;
+  }
+
+  .ord__band--images:has(.ord__item:nth-child(10)),
+  .ord__main--tap:has(.ord__item:nth-child(10)) {
+    --ord-cols: 5;
+    --ord-rows: 2;
+  }
+
+  .ord__band--images {
+    overflow: hidden;
+    --ord-label: 0px;
+  }
+
+  .ord__band--images:has(.ord__pos-label) {
+    --ord-label: 18px;
+  }
+
+  .ord__band--images .ord__row,
+  .ord__row--interactive {
+    display: grid;
+    grid-template-columns: repeat(var(--ord-cols), minmax(0, 1fr));
+    justify-items: center;
+    align-items: end;
+    align-content: center;
+    width: 100%;
+    max-width: 100%;
+    gap: 4px 6px;
+    padding: 4px 2px;
+    box-sizing: border-box;
+  }
+
+  .ord__band--images .ord__row {
+    height: 100%;
+  }
+
+  .ord__item {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    gap: 2px;
+  }
+
+  .ord__item--btn {
+    padding: 4px 2px;
+  }
+
+  .ord__band--images .ord__object {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    font-size: min(
+      52px,
+      calc((100cqh - 12px) / var(--ord-rows) - var(--ord-label, 0px)),
+      calc(100cqw / var(--ord-cols) / 1.42)
+    );
+    line-height: 1;
+  }
+
+  .ord__main--tap .ord__object {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    font-size: min(52px, calc(100cqw / var(--ord-cols) / 1.42));
+    line-height: 1;
+  }
+
+  .ord__object--highlight,
+  .ord__object--correct,
+  .ord__object--wrong {
+    outline-offset: 1px;
+    padding: 1px 2px;
+  }
+
+  .ord__pos-label {
+    font-size: clamp(11px, 2.1vh, 14px);
   }
 
   .ord__question,
@@ -284,6 +375,10 @@
 
   .ord__band {
     padding: 8px 12px;
+  }
+
+  .ord__band--images {
+    padding: 4px 6px;
   }
 
   .ord__options {
