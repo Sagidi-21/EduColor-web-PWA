@@ -54,3 +54,23 @@
   font-weight: 900;
   color: #10b981;
 }
+
+/* Tablet horizontal: la recta usa el ancho visible, no el ancho del dispositivo. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .rct__stage {
+    gap: 8px;
+    padding: 8px 10px 10px;
+    justify-content: center;
+  }
+
+  .rct__instruction {
+    font-size: clamp(1.15rem, 4vh, 1.65rem);
+    max-width: 100%;
+  }
+
+  .rct__svg {
+    width: 100%;
+    max-width: 100%;
+    max-height: min(46vh, 240px);
+  }
+}
