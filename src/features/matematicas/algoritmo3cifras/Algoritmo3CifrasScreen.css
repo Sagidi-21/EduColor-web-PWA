@@ -235,3 +235,80 @@
     transition: none;
   }
 }
+
+/* Tablet horizontal: operación de tres cifras y panel de entrada caben juntos. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .a3c__body--split {
+    padding: 6px;
+  }
+
+  .a3c__stage {
+    padding: 0 6px 4px;
+  }
+
+  .a3c__panel {
+    gap: 6px;
+    padding: 0 4px 4px;
+  }
+
+  .a3c__panel-hint {
+    font-size: 14px;
+  }
+
+  .a3c__grid {
+    grid-template-columns: 2.2rem 3.15rem 3.15rem 3.15rem;
+    row-gap: 0.22rem;
+  }
+
+  .a3c__col-label {
+    font-size: 0.85rem;
+  }
+
+  .a3c__carry-label {
+    font-size: 0.72rem;
+  }
+
+  .a3c__digit {
+    font-size: clamp(1.7rem, 5.2vh, 2.3rem);
+    min-width: 2.2rem;
+  }
+
+  .a3c__op {
+    font-size: clamp(1.6rem, 4.8vh, 2.1rem);
+  }
+
+  .a3c__separator {
+    height: 4px;
+    margin: 0.15rem 0 0.15rem calc(2.2rem + 2px);
+    width: calc(3.15rem * 3 + 4px);
+  }
+
+  .a3c__box {
+    width: clamp(40px, 9vh, 52px);
+    height: clamp(40px, 9vh, 52px);
+    font-size: clamp(20px, 4.4vh, 28px);
+    border-radius: 10px;
+    border-width: 2px;
+  }
+
+  .a3c__box--carry {
+    width: clamp(32px, 7.2vh, 42px);
+    height: clamp(32px, 7.2vh, 42px);
+    font-size: clamp(16px, 3.4vh, 22px);
+  }
+
+  .a3c__panel .shared-numpad__key {
+    width: clamp(36px, 6vh, 48px);
+    height: clamp(30px, 5.2vh, 42px);
+    font-size: clamp(14px, 2.4vh, 18px);
+  }
+
+  .a3c__panel .dab {
+    min-width: 0;
+  }
+
+  .a3c__panel .dab__canvas {
+    width: clamp(88px, 18vh, 120px);
+    height: clamp(88px, 18vh, 120px);
+  }
+}
