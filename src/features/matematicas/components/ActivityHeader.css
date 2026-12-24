@@ -135,3 +135,71 @@
   object-fit: contain;
   border-radius: 8px;
 }
+
+/* Tablet horizontal: el lápiz del cambio de modo no se monta sobre las estrellas. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .activity-header {
+    gap: 6px;
+    padding: 8px 10px;
+    min-height: 48px;
+  }
+
+  .activity-header__exit {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .activity-header__info {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .activity-header__title {
+    font-size: 14px;
+  }
+
+  .activity-header__center {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .activity-header__right {
+    gap: 6px;
+  }
+
+  .activity-header__levels {
+    gap: 3px;
+  }
+
+  .activity-header__level-chip {
+    padding: 3px 4px;
+    font-size: 10px;
+  }
+
+  .activity-header__counter {
+    font-size: 13px;
+  }
+
+  .activity-header .input-toggle {
+    gap: 3px;
+  }
+
+  .activity-header .input-toggle__icon {
+    font-size: 14px;
+  }
+
+  .activity-header .input-toggle__switch {
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+  }
+
+  .activity-header .input-toggle__knob {
+    width: 14px;
+    height: 14px;
+  }
+
+  .activity-header .input-toggle__switch--canvas .input-toggle__knob {
+    transform: translateX(16px);
+  }
+}
