@@ -1083,7 +1083,6 @@
   transform: scale(0.97);
 }
 
-
 /* Tablet horizontal: pregunta y teclado caben sin tapar el faldón. */
 @media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
   .counting__ft-footer {
@@ -1116,5 +1115,4 @@
     height: clamp(32px, 5.4vh, 42px);
     font-size: clamp(15px, 2.4vh, 20px);
   }
-
 }

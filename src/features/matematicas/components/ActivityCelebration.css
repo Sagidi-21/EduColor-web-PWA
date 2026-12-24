@@ -40,7 +40,8 @@
 /* Specificity alta: las clases históricas de cada ejercicio
    (.reloj .reloj__celebration, .counting__celebration, .sim__cheer, …)
    siguen en la tarjeta por tests y no deben reposicionar el popup. */
-.activity-celebration-popup.activity-celebration-popup > .activity-celebration.activity-celebration--popup-card {
+.activity-celebration-popup.activity-celebration-popup
+  > .activity-celebration.activity-celebration--popup-card {
   position: static;
   top: auto;
   right: auto;
@@ -130,7 +131,8 @@
   .activity-celebration,
   .ops__celebration,
   .activity-celebration--popup-card,
-  .activity-celebration-popup.activity-celebration-popup > .activity-celebration.activity-celebration--popup-card {
+  .activity-celebration-popup.activity-celebration-popup
+    > .activity-celebration.activity-celebration--popup-card {
     animation: none;
   }
 }
