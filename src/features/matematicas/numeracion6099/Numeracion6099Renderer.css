@@ -143,3 +143,71 @@
   padding: 0;
   gap: 10px;
 }
+
+/* Tablet horizontal: bloques, enunciado, lienzo y casillas caben sin desplazarse. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .n6099__blocks {
+    gap: 4px;
+    padding: 2px;
+  }
+
+  .n6099__decena {
+    width: clamp(40px, 8.5vh, 54px);
+    height: clamp(40px, 8.5vh, 54px);
+    font-size: clamp(14px, 2.8vh, 18px);
+    border-radius: 8px;
+  }
+
+  .n6099__unit-dot {
+    width: clamp(16px, 3.4vh, 22px);
+    height: clamp(16px, 3.4vh, 22px);
+  }
+
+  .n6099__question {
+    font-size: clamp(16px, 3.4vh, 22px);
+  }
+
+  .n6099__options {
+    gap: 8px;
+  }
+
+  .n6099__option {
+    min-width: 64px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 20px;
+    border-radius: 12px;
+    border-width: 2px;
+  }
+
+  .ops__body--with-canvas .ops__footer {
+    padding: 8px 8px 6px;
+    gap: 6px;
+    overflow: hidden;
+    justify-content: center;
+  }
+
+  .ops__body--with-canvas .ops__footer .ops__answer-boxes {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ops__body--with-canvas .ops__footer .dab {
+    width: auto;
+    min-width: 0;
+  }
+
+  .ops__body--with-canvas .ops__footer .dab__canvas {
+    width: clamp(96px, 22vh, 140px);
+    height: clamp(96px, 22vh, 140px);
+  }
+
+  .ops__body--with-canvas .ops__footer .ops__answer-box {
+    min-width: 52px;
+    min-height: 44px;
+    font-size: clamp(24px, 5vh, 32px);
+    border-width: 3px;
+    border-radius: 12px;
+  }
+}
