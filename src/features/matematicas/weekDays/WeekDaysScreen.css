@@ -142,3 +142,51 @@
   background: #fff1f2;
   color: #dc2626;
 }
+
+/* Tablet horizontal: tira de días y opciones caben sin desplazarse. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .wd__stage {
+    gap: clamp(8px, 2.4vh, 18px);
+    padding: 8px 10px;
+    justify-content: center;
+  }
+
+  .wd__strip {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .wd__strip-day {
+    width: clamp(40px, 8.2vh, 54px);
+    height: clamp(40px, 8.2vh, 54px);
+    font-size: clamp(18px, 3.6vh, 24px);
+    border-radius: 10px;
+  }
+
+  .wd__strip-day--active {
+    transform: scale(1.06);
+  }
+
+  .wd__question {
+    font-size: clamp(1.15rem, 4vh, 1.65rem);
+    max-width: 100%;
+  }
+
+  .wd__footer {
+    padding: 6px 8px 10px;
+    gap: 6px;
+  }
+
+  .wd__options {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .wd__option {
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: clamp(16px, 3.2vh, 20px);
+    border-radius: 10px;
+    border-width: 2px;
+  }
+}
