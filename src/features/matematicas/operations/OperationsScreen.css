@@ -372,10 +372,7 @@
   }
 
   .ops__vertical {
-    grid-template-columns: clamp(36px, 5vh, 52px) repeat(
-        var(--ncols, 1),
-        clamp(72px, 11vh, 108px)
-      );
+    grid-template-columns: clamp(36px, 5vh, 52px) repeat(var(--ncols, 1), clamp(72px, 11vh, 108px));
   }
 
   .ops__stage {

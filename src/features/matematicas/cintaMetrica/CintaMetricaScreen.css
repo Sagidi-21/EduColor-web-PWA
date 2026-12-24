@@ -143,3 +143,38 @@
     transform: none;
   }
 }
+
+/* Tablet horizontal: enunciado, objeto y opciones caben sin desplazarse. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .cmt__stage {
+    padding: 8px 10px 10px;
+    gap: 6px;
+  }
+
+  .cmt__question {
+    font-size: clamp(18px, 3.6vh, 24px);
+    line-height: 1.2;
+  }
+
+  .cmt__mid {
+    gap: 6px;
+  }
+
+  .cmt__emoji {
+    font-size: clamp(40px, 12vh, 64px);
+  }
+
+  .cmt__opts {
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+
+  .cmt__opt {
+    min-width: 72px;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: clamp(16px, 3.2vh, 22px);
+    border-radius: 12px;
+    border-width: 2px;
+  }
+}

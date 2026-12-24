@@ -203,3 +203,50 @@
   justify-content: center;
   background: linear-gradient(160deg, #eff6ff 0%, #f5f3ff 100%);
 }
+
+/* Tablet horizontal: las cinco tarjetas y los huecos caben bajo la cabecera. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .ord__main {
+    gap: clamp(6px, 1.6vh, 14px);
+    padding: 8px 12px 10px;
+    justify-content: center;
+  }
+
+  .ord__instruction {
+    font-size: clamp(15px, 3.1vh, 20px);
+  }
+
+  .ord__pool {
+    gap: 8px;
+    min-height: 0;
+    flex-wrap: nowrap;
+  }
+
+  .ord__pool-placeholder {
+    width: 64px;
+    height: 64px;
+  }
+
+  .ord__card,
+  .ord__slot {
+    width: clamp(52px, 11vh, 72px);
+    height: clamp(52px, 11vh, 72px);
+    font-size: clamp(22px, 4.4vh, 32px);
+    border-radius: 12px;
+    border-width: 2px;
+  }
+
+  .ord__slots {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .ord__labels {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .ord__label-end {
+    font-size: 11px;
+  }
+}

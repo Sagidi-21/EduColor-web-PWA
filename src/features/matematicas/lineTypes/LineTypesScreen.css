@@ -114,3 +114,40 @@
   background: #fff1f2;
   color: #dc2626;
 }
+
+/* Tablet horizontal: el dibujo de la línea no se aplasta entre el enunciado y las opciones. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .lt__stage {
+    gap: 8px;
+    padding: 8px 12px;
+    justify-content: center;
+  }
+
+  .lt__question {
+    font-size: clamp(18px, 4vh, 26px);
+  }
+
+  .lt__svg {
+    width: min(280px, 92%);
+    height: clamp(78px, 20vh, 140px);
+    flex-shrink: 0;
+    padding: 4px;
+  }
+
+  .lt__footer {
+    padding: 6px 12px 10px;
+    gap: 6px;
+  }
+
+  .lt__options {
+    gap: 10px;
+  }
+
+  .lt__option {
+    min-width: 100px;
+    padding: 8px 12px;
+    font-size: 16px;
+    border-radius: 12px;
+    border-width: 2px;
+  }
+}
