@@ -136,7 +136,7 @@
   border-radius: 8px;
 }
 
-/* Tablet horizontal: el lápiz del cambio de modo no se monta sobre las estrellas. */
+/* Tablet horizontal: el selector de teclado/lápiz no puede quedar debajo de las estrellas. */
 @media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
   .activity-header {
     gap: 6px;
