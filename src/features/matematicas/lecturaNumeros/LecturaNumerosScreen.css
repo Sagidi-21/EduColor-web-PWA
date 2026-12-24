@@ -149,3 +149,48 @@
     transform: none;
   }
 }
+
+/* Tablet horizontal: el número y las cuatro lecturas caben en las dos mitades. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .lec .ops__stage {
+    gap: 6px;
+    padding-top: 6px;
+  }
+
+  .lec__question {
+    margin: 2px 0 0;
+    font-size: clamp(16px, 3.4vh, 24px);
+  }
+
+  .lec__split-left,
+  .lec__options {
+    padding: 6px 8px;
+  }
+
+  .lec__display,
+  .lec__display--word {
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 10px;
+  }
+
+  .lec__display-value {
+    font-size: clamp(2rem, 8vh, 3.4rem);
+  }
+
+  .lec__display--word .lec__display-value {
+    font-size: clamp(1rem, 3.4vh, 1.55rem);
+  }
+
+  .lec__options {
+    gap: 6px;
+  }
+
+  .lec__opt {
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: clamp(0.9rem, 2.8vh, 1.3rem);
+    border-radius: 10px;
+    border-width: 2px;
+  }
+}
