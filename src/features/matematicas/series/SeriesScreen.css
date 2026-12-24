@@ -241,3 +241,59 @@
 .ser__next--retry {
   background: #64748b;
 }
+
+/* Tablet horizontal: la serie de cinco huecos y las cuatro opciones caben sin recorte. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .ser__stage {
+    gap: 10px;
+    padding: 8px 10px 10px;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .ser__question {
+    font-size: clamp(1.15rem, 4vh, 1.65rem);
+    max-width: 100%;
+  }
+
+  .ser__dir {
+    font-size: clamp(0.95rem, 3.2vh, 1.3rem);
+  }
+
+  .ser__sequence {
+    gap: 14px;
+    max-width: 100%;
+  }
+
+  .ser__box {
+    width: clamp(54px, 12vh, 76px);
+    height: clamp(54px, 12vh, 76px);
+    font-size: clamp(1.2rem, 3.8vh, 1.8rem);
+    border-radius: 12px;
+    border-width: 2px;
+  }
+
+  .ser__box--blank {
+    font-size: clamp(1.2rem, 3.8vh, 1.8rem);
+  }
+
+  .ser__arrow {
+    right: -0.85rem;
+    font-size: 1rem;
+  }
+
+  .ser__options {
+    gap: 8px;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .ser__opt {
+    min-width: 58px;
+    min-height: 46px;
+    padding: 6px 12px;
+    font-size: clamp(1.15rem, 3.6vh, 1.7rem);
+    border-radius: 12px;
+    border-width: 2px;
+  }
+}
