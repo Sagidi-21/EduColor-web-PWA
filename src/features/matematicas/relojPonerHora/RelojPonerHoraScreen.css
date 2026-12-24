@@ -302,3 +302,59 @@
   padding: 0 16px;
   font-size: min(17px, 3.6cqh);
 }
+
+/* Tablet horizontal: panel lateral y esfera caben sin scroll y el reloj sigue usable. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .rph__stage {
+    padding-block: 6px !important;
+    overflow: hidden;
+  }
+
+  .rph__layout {
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 10px;
+  }
+
+  .rph__side {
+    gap: 6px;
+    max-width: 46%;
+  }
+
+  .rph__side-label {
+    font-size: clamp(16px, 3.4vh, 22px);
+  }
+
+  .rph__target-big {
+    font-size: clamp(28px, 7vh, 40px);
+    padding: 6px 14px;
+    border-radius: 12px;
+    border-width: 2px;
+  }
+
+  .rph__check-btn {
+    padding: 8px 16px;
+    font-size: 16px;
+    border-radius: 10px;
+    border-width: 2px;
+  }
+
+  .rph__legend {
+    font-size: clamp(12px, 2.6vh, 16px);
+    gap: 3px;
+    margin-top: 0;
+  }
+
+  .rph__dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .rph__clock {
+    width: min(100cqw, 100cqh, 280px);
+  }
+
+  .rph__hint {
+    font-size: 13px;
+  }
+}
