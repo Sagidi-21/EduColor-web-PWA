@@ -232,3 +232,62 @@
     transform: none;
   }
 }
+
+/* Tablet horizontal: tarjeta, bolsa y las tres opciones caben sin salirse. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .prb__stage {
+    gap: 8px;
+    padding: 8px 10px 10px;
+  }
+
+  .prb__event-card {
+    padding: 10px 14px;
+    border-radius: 14px;
+    border-width: 2px;
+    margin-top: 0;
+  }
+
+  .prb__context,
+  .prb__question {
+    font-size: clamp(16px, 3.4vh, 22px);
+    line-height: 1.2;
+  }
+
+  .prb__context {
+    margin-bottom: 6px;
+  }
+
+  .prb__bag {
+    gap: 6px;
+    padding: 8px 10px;
+    margin: 0;
+    border-radius: 12px;
+    border-width: 2px;
+  }
+
+  .prb__ball {
+    width: clamp(18px, 4.2vh, 26px);
+    height: clamp(18px, 4.2vh, 26px);
+  }
+
+  .prb__options {
+    gap: 8px;
+    padding: 0;
+    margin-top: auto;
+  }
+
+  .prb__opt {
+    min-width: 0;
+    max-width: none;
+    min-height: 52px;
+    padding: 6px 8px;
+    font-size: clamp(14px, 2.8vh, 18px);
+    border-radius: 12px;
+    border-width: 2px;
+    gap: 2px;
+  }
+
+  .prb__opt-icon {
+    font-size: 18px;
+  }
+}
