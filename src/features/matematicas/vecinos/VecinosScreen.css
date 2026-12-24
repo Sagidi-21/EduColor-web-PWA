@@ -264,3 +264,64 @@
 .vec__next--retry {
   background: #64748b;
 }
+
+/* Tablet horizontal: las tres casas y las opciones de vecinos caben sin desplazarse. */
+@media (max-width: 1279px) and (min-width: 768px) and (orientation: landscape) {
+  .vec__stage {
+    gap: 8px;
+    padding: 8px 10px 10px;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .vec__question {
+    font-size: clamp(1.1rem, 3.8vh, 1.6rem);
+    max-width: 100%;
+  }
+
+  .vec__track {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .vec__house,
+  .vec__house--center {
+    width: clamp(58px, 12vh, 78px);
+    height: clamp(58px, 12vh, 78px);
+    font-size: clamp(1.35rem, 4.8vh, 2.1rem);
+    border-radius: 12px;
+  }
+
+  .vec__house-label {
+    font-size: 0.52rem;
+  }
+
+  .vec__arrow {
+    font-size: 1.35rem;
+  }
+
+  .vec__options,
+  .vec__options--ambos {
+    gap: 8px;
+    margin-top: 0;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .vec__opt,
+  .vec__options--ambos .vec__opt {
+    min-width: 72px;
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: clamp(1.15rem, 4vh, 1.7rem);
+    border-radius: 12px;
+  }
+
+  .vec__opt-pair {
+    font-size: clamp(1.1rem, 3.8vh, 1.6rem);
+  }
+
+  .vec__opt-sep {
+    margin: 0 0.45rem;
+  }
+}
